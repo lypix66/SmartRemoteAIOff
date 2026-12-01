@@ -20,6 +20,10 @@ data class SavedTv(
     val remoteFingerprint: String? = null,
     val lastConnected: Long = 0L,
     val protocol: Protocol = Protocol.ANDROID_TV,
+    /** Fire TV client token (obtained by PIN pairing). */
+    val token: String? = null,
+    /** MAC address for Wake-on-LAN, when the TV announces it. */
+    val mac: String? = null,
 )
 
 class DeviceRepository(context: Context) {
@@ -61,6 +65,7 @@ class DeviceRepository(context: Context) {
             array.put(JSONObject().apply {
                 put("id", tv.id); put("name", tv.name); put("host", tv.host); put("pairingCert", tv.pairingCert)
                 put("remoteFingerprint", tv.remoteFingerprint ?: JSONObject.NULL); put("lastConnected", tv.lastConnected); put("protocol", tv.protocol.name)
+                put("token", tv.token ?: JSONObject.NULL); put("mac", tv.mac ?: JSONObject.NULL)
             })
         }
         prefs.edit().putString("list", array.toString()).apply()
@@ -76,6 +81,8 @@ class DeviceRepository(context: Context) {
                 pairingCert = o.getString("pairingCert"),
                 remoteFingerprint = if (o.isNull("remoteFingerprint")) null else o.getString("remoteFingerprint"),
                 lastConnected = o.optLong("lastConnected"),
+                token = if (o.isNull("token")) null else o.optString("token"),
+                mac = if (o.isNull("mac")) null else o.optString("mac"),
                 protocol = runCatching { Protocol.valueOf(o.optString("protocol", "ANDROID_TV")) }.getOrDefault(Protocol.ANDROID_TV),
             )
         }.sortedByDescending { it.lastConnected }

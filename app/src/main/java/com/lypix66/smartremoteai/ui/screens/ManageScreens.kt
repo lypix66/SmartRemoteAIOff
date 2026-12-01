@@ -73,7 +73,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun DevicesScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpenRemote: () -> Unit, onRepair: (String, String) -> Unit) {
+fun DevicesScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpenRemote: () -> Unit, onRepair: (String, String, Protocol) -> Unit) {
     val vm: DevicesViewModel = viewModel()
     val devices by vm.devices.collectAsState()
     val state by vm.state.collectAsState()
@@ -109,7 +109,7 @@ fun DevicesScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpenRemote: () -> Uni
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 SecondaryButton("Se connecter", Modifier.weight(1f)) { vm.connect(tv); onOpenRemote() }
-                                if (tv.protocol == Protocol.ANDROID_TV) SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(tv.host, tv.name) }
+                                if (tv.protocol.needsPairing) SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(tv.host, tv.name, tv.protocol) }
                             }
                         }
                     }

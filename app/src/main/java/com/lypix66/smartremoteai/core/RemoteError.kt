@@ -17,7 +17,7 @@ sealed class RemoteError(message: String, val fatal: Boolean = false) : Exceptio
     class NoWifi : RemoteError("Le téléphone n'est pas connecté au Wi-Fi.")
     class NotPaired : RemoteError("La TV n'accepte pas ce téléphone : il faut refaire l'appairage.", fatal = true)
     class CertificateChanged : RemoteError("L'identité de la TV a changé (réinitialisation ou autre appareil sur cette IP). Refais l'appairage.", fatal = true)
-    class InvalidCode : RemoteError("Code incorrect. Vérifie les 6 caractères affichés sur la TV.")
+    class InvalidCode : RemoteError("Code incorrect ou expiré. Vérifie le code affiché sur la TV.")
     class PairingRejected(status: Int) : RemoteError("La TV a refusé l'appairage (code $status). Relance l'appairage.")
     class Disconnected : RemoteError("Connexion interrompue.")
     class NotConnected : RemoteError("Télécommande non connectée.")

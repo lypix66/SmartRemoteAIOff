@@ -10,10 +10,14 @@ import java.net.Socket
 /** Remote-control protocols supported by the app. The Android TV one lives in ConnectionManager. */
 enum class Protocol(val label: String, val idPrefix: String) {
     ANDROID_TV("Android TV Remote", ""),
+    FIRE_TV("Fire TV", "firetv:"),
     ROKU("Roku", "roku:"),
     ADB("ADB réseau", "adb:"),
     TCL_NSCREEN("TCL (expérimental)", "tcl:"),
-    BLUETOOTH("Bluetooth", "bt:"),
+    BLUETOOTH("Bluetooth", "bt:");
+
+    /** Protocols that need a code shown on the TV before they can be used. */
+    val needsPairing: Boolean get() = this == ANDROID_TV || this == FIRE_TV
 }
 
 /**

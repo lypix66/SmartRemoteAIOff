@@ -114,7 +114,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-fun RemoteScreen(onDevices: () -> Unit, onSettings: () -> Unit, onDiagnostics: () -> Unit, onRepair: (host: String, name: String) -> Unit) {
+fun RemoteScreen(onDevices: () -> Unit, onSettings: () -> Unit, onDiagnostics: () -> Unit, onRepair: (host: String, name: String, protocol: Protocol) -> Unit) {
     val vm: RemoteViewModel = viewModel()
     val state by vm.state.collectAsState()
     val volume by vm.volume.collectAsState()
@@ -172,15 +172,15 @@ private fun TopBar(state: ConnectionState, onDevices: () -> Unit, onSettings: ()
 }
 
 @Composable
-private fun StatusBanner(state: ConnectionState, onRetry: () -> Unit, onDiagnostics: () -> Unit, onRepair: (String, String) -> Unit, onDevices: () -> Unit) {
+private fun StatusBanner(state: ConnectionState, onRetry: () -> Unit, onDiagnostics: () -> Unit, onRepair: (String, String, Protocol) -> Unit, onDevices: () -> Unit) {
     when (state) {
         is ConnectionState.Failed -> GlassCard(Modifier.fillMaxWidth()) {
             Column {
                 Text(state.error.message ?: "Erreur", color = Palette.TextHigh, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.tv.protocol == Protocol.ANDROID_TV && (state.error is RemoteError.NotPaired || state.error is RemoteError.CertificateChanged))
-                        SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(state.tv.host, state.tv.name) }
+                    if (state.tv.protocol.needsPairing && (state.error is RemoteError.NotPaired || state.error is RemoteError.CertificateChanged))
+                        SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(state.tv.host, state.tv.name, state.tv.protocol) }
                     else SecondaryButton("Réessayer", Modifier.weight(1f), onClick = onRetry)
                     SecondaryButton("Diagnostic", Modifier.weight(1f), onClick = onDiagnostics)
                 }

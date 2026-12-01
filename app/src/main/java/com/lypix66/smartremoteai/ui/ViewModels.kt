@@ -14,6 +14,7 @@ import com.lypix66.smartremoteai.diagnostics.DiagnosticCheck
 import com.lypix66.smartremoteai.discovery.DiscoveredTv
 import com.lypix66.smartremoteai.discovery.ProtocolOption
 import com.lypix66.smartremoteai.transport.BtDevice
+import com.lypix66.smartremoteai.transport.FireTvApi
 import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
 import com.lypix66.smartremoteai.security.TlsConnector
@@ -78,6 +79,10 @@ sealed interface PairingUiState {
 class PairingViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     val host: String = checkNotNull(handle["host"])
     val name: String = handle.get<String>("name").orEmpty().ifBlank { "TV $host" }
+    val protocol: Protocol = runCatching { Protocol.valueOf(handle.get<String>("proto") ?: "") }.getOrDefault(Protocol.ANDROID_TV)
+    val isFireTv get() = protocol == Protocol.FIRE_TV
+    val codeLength get() = if (isFireTv) 4 else 6
+    val codeAlphabet get() = if (isFireTv) "0123456789" else "0123456789ABCDEF"
     private val session: PairingSession = container.newPairingSession()
     private val _state = MutableStateFlow<PairingUiState>(PairingUiState.Starting)
     val state: StateFlow<PairingUiState> = _state.asStateFlow()
@@ -88,7 +93,9 @@ class PairingViewModel(app: Application, handle: SavedStateHandle) : AndroidView
         _state.value = PairingUiState.Starting
         viewModelScope.launch {
             _state.value = try {
-                session.start(host); PairingUiState.WaitingCode()
+                if (isFireTv) FireTvApi.displayPin(host, container.discovery.macFor(host), "SmartRemote AI")
+                else session.start(host)
+                PairingUiState.WaitingCode()
             } catch (e: Exception) {
                 PairingUiState.Failed(e.toRemoteError().message ?: "Erreur")
             }
@@ -98,6 +105,21 @@ class PairingViewModel(app: Application, handle: SavedStateHandle) : AndroidView
     fun submit(code: String) {
         _state.value = PairingUiState.Submitting
         viewModelScope.launch {
+            if (isFireTv) {
+                _state.value = try {
+                    val token = FireTvApi.verifyPin(host, code)
+                    val mac = container.discovery.macFor(host)
+                    val tv = SavedTv(id = Protocol.FIRE_TV.idPrefix + (mac ?: host), name = name, host = host, pairingCert = "",
+                        protocol = Protocol.FIRE_TV, token = token, mac = mac)
+                    container.devices.upsert(tv)
+                    container.connection.connect(tv)
+                    PairingUiState.Success
+                } catch (e: Exception) {
+                    val err = e.toRemoteError()
+                    if (err is RemoteError.InvalidCode) PairingUiState.WaitingCode(err.message) else PairingUiState.Failed(err.message ?: "Erreur")
+                }
+                return@launch
+            }
             try {
                 val cert = session.submit(code)
                 val tv = SavedTv(

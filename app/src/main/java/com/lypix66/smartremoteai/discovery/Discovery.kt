@@ -11,6 +11,7 @@ import com.lypix66.smartremoteai.devices.DeviceRepository
 import com.lypix66.smartremoteai.protocol.PairingProtocol
 import com.lypix66.smartremoteai.security.TlsConnector
 import com.lypix66.smartremoteai.transport.AdbTransport
+import com.lypix66.smartremoteai.transport.FireTvApi
 import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.transport.RokuTransport
 import com.lypix66.smartremoteai.transport.TclTransport
@@ -71,6 +72,10 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
     private val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val resolveLock = Mutex()
+    /** MAC addresses announced in SSDP "WAKEUP: MAC=…" headers (Wake-on-LAN). Never overwritten. */
+    private val macs = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun macFor(host: String): String? = macs[host]
 
     private val _found = MutableStateFlow<List<DiscoveredTv>>(emptyList())
     val found: StateFlow<List<DiscoveredTv>> = _found.asStateFlow()
@@ -129,13 +134,13 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
     }
 
     private suspend fun probe(host: String) {
-        val (options, atvError) = probeAll(tls, host)
+        val (options, atvError) = probeAll(tls, host, macs[host])
         val isFireTv = _found.value.firstOrNull { it.host == host }?.name?.contains("fire", true) == true
         val compat = if (options.isNotEmpty()) Compatibility.Compatible(options)
         else Compatibility.NotCompatible(noProtocolMessage(atvError, isFireTv))
         var savedId: String? = null
         options.forEach { o ->
-            devices.get(o.id)?.let { saved ->
+            (devices.get(o.id) ?: devices.devices.value.firstOrNull { it.host == host && it.protocol == o.protocol })?.let { saved ->
                 if (savedId == null) savedId = saved.id
                 if (saved.host != host) devices.update(saved.id) { it.copy(host = host) } // IP changed (DHCP)
             }
@@ -199,6 +204,9 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
                     val text = String(packet.data, 0, packet.length)
                     val location = text.lineSequence().firstOrNull { it.startsWith("LOCATION:", true) }?.substringAfter(':')?.trim()
                     val host = packet.address.hostAddress ?: continue
+                    text.lineSequence().firstOrNull { it.startsWith("WAKEUP:", true) }
+                        ?.let { Regex("MAC=([0-9A-Fa-f:]{17})").find(it)?.groupValues?.get(1) }
+                        ?.let { macs.putIfAbsent(host, it.lowercase()) }
                     if (_found.value.none { it.host == host }) {
                         val name = location?.let { fetchFriendlyName(it) } ?: "Appareil DIAL ($host)"
                         onFound(host, name, DiscoverySource.SSDP)
@@ -231,13 +239,15 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
         }
 
         /** Tries every supported protocol in parallel. Returns the ones that answered + the Android TV error. */
-        suspend fun probeAll(tls: TlsConnector, host: String): Pair<List<ProtocolOption>, Throwable?> = coroutineScope {
+        suspend fun probeAll(tls: TlsConnector, host: String, mac: String? = null): Pair<List<ProtocolOption>, Throwable?> = coroutineScope {
             val atv = async { runCatching { probeCompatibility(tls, host) } }
+            val fire = async { FireTvApi.isFireTv(host) }
             val roku = async { runCatching { RokuTransport.deviceInfo(host) }.getOrNull() }
             val adb = async { AdbTransport.probe(host) }
             val tcl = async { runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, TclTransport.PORT), 2_000) }; true }.getOrDefault(false) }
             awaitAll(atv, roku, adb, tcl)
             val options = buildList {
+                if (fire.await()) add(ProtocolOption(Protocol.FIRE_TV, Protocol.FIRE_TV.idPrefix + (mac ?: host)))
                 atv.await().getOrNull()?.let { add(ProtocolOption(Protocol.ANDROID_TV, it)) }
                 roku.await()?.let { add(ProtocolOption(Protocol.ROKU, Protocol.ROKU.idPrefix + (it.serial ?: host), it.name)) }
                 if (adb.await()) add(ProtocolOption(Protocol.ADB, Protocol.ADB.idPrefix + host))

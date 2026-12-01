@@ -78,7 +78,7 @@ fun ScreenHeader(title: String, onBack: (() -> Unit)?, actions: @Composable () -
 }
 
 @Composable
-fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) -> Unit, onOpenRemote: () -> Unit, onDiagnostics: () -> Unit, onBluetooth: () -> Unit) {
+fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String, protocol: Protocol) -> Unit, onOpenRemote: () -> Unit, onDiagnostics: () -> Unit, onBluetooth: () -> Unit) {
     val vm: DiscoveryViewModel = viewModel()
     val found by vm.found.collectAsState()
     val scanning by vm.scanning.collectAsState()
@@ -86,7 +86,7 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) 
     var showManual by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf<DiscoveredTv?>(null) }
     val use: (DiscoveredTv, ProtocolOption) -> Unit = { tv, option ->
-        if (option.protocol == Protocol.ANDROID_TV) onPair(tv.host, tv.name)
+        if (option.protocol.needsPairing) onPair(tv.host, tv.name, option.protocol)
         else { vm.useProtocol(tv, option); onOpenRemote() }
     }
 
@@ -140,7 +140,7 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) 
                     options.forEach { o ->
                         SecondaryButton(o.protocol.label, Modifier.fillMaxWidth().padding(vertical = 4.dp)) { choosing = null; use(tv, o) }
                     }
-                    Text("Android TV Remote est le plus complet. ADB demande une autorisation sur la TV.", color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium)
+                    Text("Fire TV et Android TV Remote sont les plus complets (code affiché sur la TV). ADB demande une autorisation sur la TV.", color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium)
                 }
             },
             confirmButton = { TextButton(onClick = { choosing = null }) { Text("Annuler") } },

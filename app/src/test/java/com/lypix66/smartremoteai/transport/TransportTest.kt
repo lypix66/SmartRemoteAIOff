@@ -57,3 +57,15 @@ class TransportTest {
         assertEquals("837", KeyMaps.rokuChannel(AppShortcut.of("https://www.youtube.com")!!))
     }
 }
+
+class FireTvTest {
+    @Test fun actionNames() {
+        assertEquals("dpad_up", FireTvApi.action(KeyCode.DPAD_UP))
+        assertEquals("select", FireTvApi.action(KeyCode.DPAD_CENTER))
+        assertEquals("home", FireTvApi.action(KeyCode.HOME))
+        assertEquals("volume_down", FireTvApi.action(KeyCode.VOLUME_DOWN))
+        assertNull(FireTvApi.action(KeyCode.SEARCH))
+        assertEquals("com.netflix.ninja", FireTvApi.appPackage("netflix"))
+        assertTrue(Protocol.FIRE_TV.needsPairing)
+    }
+}

@@ -12,6 +12,7 @@ import com.lypix66.smartremoteai.security.TlsConnector
 import com.lypix66.smartremoteai.transport.AdbTransport
 import com.lypix66.smartremoteai.transport.BluetoothHidManager
 import com.lypix66.smartremoteai.transport.BluetoothTransport
+import com.lypix66.smartremoteai.transport.FireTvTransport
 import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.transport.RokuTransport
 import com.lypix66.smartremoteai.transport.TclTransport
@@ -28,6 +29,7 @@ class AppContainer(app: Application) {
     val connection = ConnectionManager(tls, devices, settings, BuildConfig.VERSION_NAME) { tv ->
         when (tv.protocol) {
             Protocol.ROKU -> RokuTransport(tv.host)
+            Protocol.FIRE_TV -> FireTvTransport(tv.host, tv.token ?: "", tv.mac)
             Protocol.ADB -> AdbTransport(tv.host, identity)
             Protocol.TCL_NSCREEN -> TclTransport(tv.host)
             Protocol.BLUETOOTH -> BluetoothTransport(bluetooth, tv.host)

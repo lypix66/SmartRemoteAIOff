@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.ui.MainViewModel
 import com.lypix66.smartremoteai.ui.screens.BluetoothScreen
 import com.lypix66.smartremoteai.ui.screens.CompatibilityScreen
@@ -54,15 +55,15 @@ class MainActivity : ComponentActivity() {
 
 private object Routes {
     const val SPLASH = "splash"; const val ONBOARDING = "onboarding"; const val DISCOVERY = "discovery"
-    const val PAIRING = "pairing?host={host}&name={name}"; const val REMOTE = "remote"; const val DEVICES = "devices"
+    const val PAIRING = "pairing?host={host}&name={name}&proto={proto}"; const val REMOTE = "remote"; const val DEVICES = "devices"
     const val SETTINGS = "settings"; const val DIAGNOSTICS = "diagnostics"; const val COMPAT = "compat"; const val BLUETOOTH = "bluetooth"
-    fun pairing(host: String, name: String) = "pairing?host=${Uri.encode(host)}&name=${Uri.encode(name)}"
+    fun pairing(host: String, name: String, proto: Protocol) = "pairing?host=${Uri.encode(host)}&name=${Uri.encode(name)}&proto=${proto.name}"
 }
 
 @androidx.compose.runtime.Composable
 private fun AppNavigation(main: MainViewModel) {
     val nav = rememberNavController()
-    val pair: (String, String) -> Unit = { h, n -> nav.navigate(Routes.pairing(h, n)) }
+    val pair: (String, String, Protocol) -> Unit = { h, n, p -> nav.navigate(Routes.pairing(h, n, p)) }
     NavHost(nav, startDestination = Routes.SPLASH, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
         composable(Routes.SPLASH) {
             SplashScreen {
@@ -92,7 +93,7 @@ private fun AppNavigation(main: MainViewModel) {
         composable(Routes.BLUETOOTH) { BluetoothScreen(onBack = { nav.popBackStack() }, onConnected = { nav.goToRemote() }) }
         composable(
             Routes.PAIRING,
-            arguments = listOf(navArgument("host") { type = NavType.StringType }, navArgument("name") { type = NavType.StringType; defaultValue = "" }),
+            arguments = listOf(navArgument("host") { type = NavType.StringType }, navArgument("name") { type = NavType.StringType; defaultValue = "" }, navArgument("proto") { type = NavType.StringType; defaultValue = "ANDROID_TV" }),
         ) {
             PairingScreen(onBack = { nav.popBackStack() }, onPaired = { nav.goToRemote() }, onDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) })
         }

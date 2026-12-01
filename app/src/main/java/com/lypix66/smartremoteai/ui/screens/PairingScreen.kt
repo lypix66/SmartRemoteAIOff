@@ -77,7 +77,7 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit, onDiagnostics: () ->
             Text(vm.host, style = MaterialTheme.typography.bodyMedium, color = Palette.TextLow)
             Spacer(Modifier.height(28.dp))
             when (val s = state) {
-                PairingUiState.Starting -> Busy("Demande d'un code à la TV…")
+                PairingUiState.Starting -> Busy(if (vm.isFireTv) "Réveil de la Fire TV et demande d'un code…" else "Demande d'un code à la TV…")
                 PairingUiState.Submitting -> Busy("Vérification du code…")
                 PairingUiState.Success -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Rounded.CheckCircle, null, tint = Palette.Success, modifier = Modifier.size(72.dp))
@@ -89,13 +89,13 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit, onDiagnostics: () ->
                     Spacer(Modifier.height(16.dp))
                     BasicTextField(
                         value = code,
-                        onValueChange = { v -> code = v.uppercase().filter { it in "0123456789ABCDEF" }.take(6) },
+                        onValueChange = { v -> code = v.uppercase().filter { it in vm.codeAlphabet }.take(vm.codeLength) },
                         modifier = Modifier.focusRequester(focus),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (code.length == 6) vm.submit(code) }),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = if (vm.isFireTv) KeyboardType.NumberPassword else KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { if (code.length == vm.codeLength) vm.submit(code) }),
                         decorationBox = {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                repeat(6) { i ->
+                                repeat(vm.codeLength) { i ->
                                     val ch = code.getOrNull(i)?.toString().orEmpty()
                                     val active = i == code.length
                                     Box(
@@ -109,9 +109,9 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit, onDiagnostics: () ->
                     )
                     s.error?.let { Spacer(Modifier.height(12.dp)); Text(it, color = Palette.Danger, style = MaterialTheme.typography.bodyMedium) }
                     Spacer(Modifier.height(12.dp))
-                    Text("Le code contient des chiffres et les lettres A à F.", color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium)
+                    Text(if (vm.isFireTv) "Code à 4 chiffres affiché sur la Fire TV (valable 5 minutes)." else "Le code contient des chiffres et les lettres A à F.", color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.weight(1f))
-                    PrimaryButton("Valider", Modifier.fillMaxWidth(), enabled = code.length == 6) { vm.submit(code) }
+                    PrimaryButton("Valider", Modifier.fillMaxWidth(), enabled = code.length == vm.codeLength) { vm.submit(code) }
                     Spacer(Modifier.height(10.dp))
                     SecondaryButton("Nouveau code", Modifier.fillMaxWidth(), Icons.Rounded.Refresh) { code = ""; vm.start() }
                     Spacer(Modifier.height(14.dp))
