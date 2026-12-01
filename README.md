@@ -1,35 +1,36 @@
 # SmartRemote AI
 
-Projet Android d’une télécommande locale pour les téléviseurs équipés du service Android TV Remote v2.
+Télécommande Android (Kotlin + Jetpack Compose) pour téléviseurs **Android TV / Google TV**. Elle utilise le protocole officiel **Android TV Remote Service v2**, le même que l'application Google TV. Tout passe par le réseau Wi-Fi local, sans cloud.
 
 ## Fonctions
+- **Découverte** des TV par mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) et SSDP/DIAL, ou par adresse IP saisie à la main.
+  Une TV n'est déclarée **compatible qu'après une vraie connexion sécurisée** sur son port d'appairage (6467).
+- **Appairage** par le code à 6 caractères affiché sur la TV. La clé privée du téléphone est générée et conservée dans **Android Keystore**.
+  Le certificat de la TV est mémorisé : une TV usurpée est rejetée.
+- **Télécommande** : flèches, OK, Retour, Accueil, Menu, Lecture/Pause, avance et retour rapides, Volume ±, Muet, Power, Recherche, Réglages, et raccourcis YouTube, Netflix et Prime.
+- **Touchpad** à gestes : glisser pour se déplacer, tap pour OK, double tap configurable, appui long pour Retour.
+- **Clavier** : envoie du texte dans le champ actif de la TV.
+- **Appareils** : liste des TV, connexion, renommage, suppression, ré-appairage et état de connexion.
+- **Reconnexion automatique** au démarrage et après une coupure, avec des délais croissants entre les tentatives. L'adresse IP est mise à jour si elle change.
+- **Diagnostic réseau** pas à pas : Wi-Fi, sous-réseau, ports 6466/6467, TLS.
+- L'état « Connecté » ne s'affiche **qu'après** le message `remote_start` de la TV.
 
-- Recherche mDNS des TV Android sur le réseau, avec saisie manuelle de l’adresse IP.
-- Appairage par le code à six caractères affiché sur la TV.
-- Commandes directionnelles, OK, Retour, Accueil, volume, muet, menu et marche/veille.
-- Raccourcis YouTube, Netflix et Prime Video lorsque la TV prend en charge les liens d’applications.
-- Clé client conservée dans Android Keystore et certificat TV mémorisé pour les reconnexions.
-- Interface sombre violette, sans publicité ni service cloud.
+## Documentation
+- [Guide d'installation](docs/INSTALLATION.md)
+- [Guide de connexion à une TV TCL](docs/CONNEXION_TCL.md)
+- [Fonctions compatibles / incompatibles et tests à faire](docs/COMPATIBILITE.md)
+- [Analyse technique et architecture](docs/PHASE1_ANALYSE_ARCHITECTURE.md)
 
-## Récupérer l’APK avec GitHub Actions
+## Compiler
+- **GitHub Actions** : chaque push lance les tests unitaires et construit l'APK. L'artefact `SmartRemoteAI-debug-apk` se télécharge depuis l'onglet *Actions*.
+- **En local** : Android Studio (JDK 17, SDK 35), puis `./gradlew :app:assembleDebug`. L'APK est créé dans `app/build/outputs/apk/debug/`.
 
-1. Décompresse l’archive sur ton PC.
-2. Ouvre le dépôt GitHub `lypix66/SmartRemoteAI` si tu y as accès. S’il n’existe pas, crée un dépôt vide nommé `SmartRemoteAI`.
-3. Dans la page du dépôt, sélectionne **Add file → Upload files**. Fais glisser tous les fichiers et dossiers décompressés, y compris `.github` (ne téléverse pas le ZIP comme un simple fichier), puis valide le commit sur `main`.
-4. Ouvre **Actions → Build APK**. Quand le workflow est terminé, télécharge l’artefact `SmartRemoteAI-debug-apk` depuis la page du run.
-
-Le workflow se lance à chaque commit sur `main` ou `master`. L’artefact est une APK debug signée pour l’installation manuelle et est conservé 14 jours. Installe-la sur le téléphone Android; rien n’est à installer sur la TV.
-
-## Compilation locale facultative
-
-Il faut Android Studio, JDK 17 et Android SDK 35. Ouvre ce dossier dans Android Studio et lance `:app:assembleDebug`, ou exécute `.\gradlew.bat :app:assembleDebug` depuis PowerShell. Le fichier généré est `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Appairer une TV TCL
-
-Le téléphone et la télévision doivent être sur le même Wi-Fi. Active le service Android TV Remote sur la TV si ce réglage est disponible. Dans l’application, touche **Chercher** ou saisis l’adresse IP, puis **Appairer**. Recopie le code affiché sur la TV. Après l’appairage, **Connecter** rétablit la liaison.
-
-## Compatibilité
-
-Le protocole Android TV Remote v2 est documenté par des implémentations communautaires; Google ne publie pas de SDK tiers ni de spécification complète. La TV doit exposer son service Remote v2. La compatibilité avec le modèle et le firmware exacts de la TCL n’a pas encore été vérifiée sur la TV physique. Les raccourcis d’applications et la touche marche/veille dépendent aussi des capacités annoncées par le téléviseur.
-
-Références techniques : [androidtvremote2](https://github.com/tronikos/androidtvremote2) et le [protocole d’appairage Android Open Source Project](https://android.googlesource.com/platform/external/google-tv-pairing-protocol/).
+## Architecture
+```
+protocol/     protobuf minimal, messages d'appairage et de commande (Kotlin pur, testé)
+security/     identité client Keystore, connexions TLS mutuelles et épinglage
+discovery/    mDNS (NSD), SSDP/DIAL, sonde de compatibilité
+connection/   session d'appairage, ConnectionManager (keep-alive, reconnexion, commandes)
+devices/      TV enregistrées          data/  réglages          diagnostics/  tests réseau
+ui/           thème, composants, ViewModels (MVVM), écrans Compose
+```
