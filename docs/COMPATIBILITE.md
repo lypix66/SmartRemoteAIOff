@@ -36,3 +36,16 @@ Je n'ai pas accès à ta TCL ni à ton S24. **Aucune commande n'a encore été t
 3. **Clavier** : la sémantique d'insertion est reprise d'androidtvremote2. Si le texte apparaît en double ou est mal placé, signale-le.
 
 Envoie-moi ce qui ne marche pas, avec le message affiché ou le résultat du **Diagnostic** : je corrigerai précisément.
+
+## Protocoles pris en charge (v1.1)
+L'application teste automatiquement chaque TV trouvée avec tous les protocoles, puis propose ceux qui répondent vraiment.
+
+| Protocole | TV concernées | Préparation sur la TV | Appairage |
+|---|---|---|---|
+| Android TV Remote | Google TV / Android TV récentes | Aucune | Code à 6 caractères |
+| Roku (port 8060) | **TCL Roku TV** | Paramètres → Système → Paramètres système avancés → Contrôle par applications mobiles → Accès réseau : *Par défaut* | Aucun |
+| ADB réseau (port 5555) | Fire TV, anciennes TCL Android TV | Activer *Options pour les développeurs → Débogage ADB / réseau* | Accepter la demande affichée sur la TV |
+| TCL nScreen (port 4123) | TCL non Android | Aucune | Aucun. **Expérimental** |
+| Bluetooth | Android TV, Google TV, Fire TV (pas Roku) | Télécommandes et accessoires → Ajouter un accessoire | Appairage Bluetooth |
+
+**Si rien ne marche** : lance *Paramètres → Diagnostic réseau* avec l'IP de la TV. La ligne « Ports de la TV » identifie son système. Envoie-la au développeur.
