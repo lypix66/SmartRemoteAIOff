@@ -34,3 +34,10 @@ connection/   session d'appairage, ConnectionManager (keep-alive, reconnexion, c
 devices/      TV enregistrées          data/  réglages          diagnostics/  tests réseau
 ui/           thème, composants, ViewModels (MVVM), écrans Compose
 ```
+
+## Protocoles pris en charge
+Android TV Remote v2, **Fire TV** (y compris les TV TCL Fire TV Edition), Roku ECP, ADB réseau, TCL nScreen (expérimental), Bluetooth HID.
+
+## Crédits
+- Protocole local Fire TV : documentation du projet [Firehose Remote](https://github.com/AustrianCanvasSociety/firehose-remote) (licence MIT).
+- Protocole Android TV Remote v2 : [androidtvremote2](https://github.com/tronikos/androidtvremote2) et le protocole d'appairage d'AOSP.
