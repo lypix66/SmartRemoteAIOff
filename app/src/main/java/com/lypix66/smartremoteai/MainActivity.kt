@@ -408,7 +408,7 @@ private class RemoteController(private val context: Context) : Closeable {
                 }
                 message.bytes(8) != null -> {
                     val ping = ProtoMessage.parse(message.bytes(8)!!)
-                    val response = ProtoWriter().int(1, ping.int(1)).toByteArray()
+                    val response = ProtoWriter().int(1, ping.int(1).toInt()).toByteArray()
                     sendRemote(ProtoWriter().bytes(9, response).toByteArray())
                 }
                 message.bytes(40) != null -> postStatus("Télé connectée • télécommande prête")
