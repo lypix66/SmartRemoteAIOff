@@ -6,20 +6,33 @@ plugins {
 
 android {
     namespace = "com.lypix66.smartremoteai"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.lypix66.smartremoteai"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.0"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "1.3.0"
+    }
+
+    // Upload key for Google Play, provided by CI secrets (never committed).
+    val keystorePath = System.getenv("SIGNING_KEYSTORE")
+    signingConfigs {
+        if (keystorePath != null && file(keystorePath).exists()) {
+            create("upload") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug") // test APK; use your own key for the Play Store
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 
