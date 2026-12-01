@@ -1,6 +1,7 @@
 package com.lypix66.smartremoteai.devices
 
 import android.content.Context
+import com.lypix66.smartremoteai.transport.Protocol
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,7 @@ data class SavedTv(
     val pairingCert: String,
     val remoteFingerprint: String? = null,
     val lastConnected: Long = 0L,
+    val protocol: Protocol = Protocol.ANDROID_TV,
 )
 
 class DeviceRepository(context: Context) {
@@ -58,7 +60,7 @@ class DeviceRepository(context: Context) {
         list.forEach { tv ->
             array.put(JSONObject().apply {
                 put("id", tv.id); put("name", tv.name); put("host", tv.host); put("pairingCert", tv.pairingCert)
-                put("remoteFingerprint", tv.remoteFingerprint ?: JSONObject.NULL); put("lastConnected", tv.lastConnected)
+                put("remoteFingerprint", tv.remoteFingerprint ?: JSONObject.NULL); put("lastConnected", tv.lastConnected); put("protocol", tv.protocol.name)
             })
         }
         prefs.edit().putString("list", array.toString()).apply()
@@ -74,6 +76,7 @@ class DeviceRepository(context: Context) {
                 pairingCert = o.getString("pairingCert"),
                 remoteFingerprint = if (o.isNull("remoteFingerprint")) null else o.getString("remoteFingerprint"),
                 lastConnected = o.optLong("lastConnected"),
+                protocol = runCatching { Protocol.valueOf(o.optString("protocol", "ANDROID_TV")) }.getOrDefault(Protocol.ANDROID_TV),
             )
         }.sortedByDescending { it.lastConnected }
     }.getOrDefault(emptyList())

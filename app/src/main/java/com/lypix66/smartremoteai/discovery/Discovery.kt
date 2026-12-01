@@ -10,6 +10,13 @@ import com.lypix66.smartremoteai.core.toRemoteError
 import com.lypix66.smartremoteai.devices.DeviceRepository
 import com.lypix66.smartremoteai.protocol.PairingProtocol
 import com.lypix66.smartremoteai.security.TlsConnector
+import com.lypix66.smartremoteai.transport.AdbTransport
+import com.lypix66.smartremoteai.transport.Protocol
+import com.lypix66.smartremoteai.transport.RokuTransport
+import com.lypix66.smartremoteai.transport.TclTransport
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,10 +48,13 @@ enum class DiscoverySource(val label: String) { REMOTE_MDNS("Android TV Remote")
 
 sealed interface Compatibility {
     data object Checking : Compatibility
-    /** Verified: TLS handshake succeeded on the pairing port 6467. */
-    data class Compatible(val fingerprint: String) : Compatibility
+    /** Verified: at least one remote-control protocol really answered. */
+    data class Compatible(val options: List<ProtocolOption>) : Compatibility
     data class NotCompatible(val reason: String) : Compatibility
 }
+
+/** A protocol that answered on this host. [id] = stable SavedTv id for that protocol. */
+data class ProtocolOption(val protocol: Protocol, val id: String, val name: String? = null)
 
 data class DiscoveredTv(
     val host: String,
@@ -119,19 +129,19 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
     }
 
     private suspend fun probe(host: String) {
-        val result = runCatching { probeCompatibility(tls, host) }
-        val compat = result.fold(
-            onSuccess = { Compatibility.Compatible(it) },
-            onFailure = { Compatibility.NotCompatible(it.toRemoteError().message ?: "Erreur") },
-        )
+        val (options, atvError) = probeAll(tls, host)
+        val isFireTv = _found.value.firstOrNull { it.host == host }?.name?.contains("fire", true) == true
+        val compat = if (options.isNotEmpty()) Compatibility.Compatible(options)
+        else Compatibility.NotCompatible(noProtocolMessage(atvError, isFireTv))
         var savedId: String? = null
-        if (compat is Compatibility.Compatible) {
-            devices.get(compat.fingerprint)?.let { saved ->
-                savedId = saved.id
+        options.forEach { o ->
+            devices.get(o.id)?.let { saved ->
+                if (savedId == null) savedId = saved.id
                 if (saved.host != host) devices.update(saved.id) { it.copy(host = host) } // IP changed (DHCP)
             }
         }
-        _found.update { list -> list.map { if (it.host == host) it.copy(compatibility = compat, savedId = savedId) else it } }
+        val betterName = options.firstNotNullOfOrNull { it.name }
+        _found.update { list -> list.map { if (it.host == host) it.copy(compatibility = compat, savedId = savedId, name = betterName ?: it.name) else it } }
     }
 
     private fun setCompat(host: String, c: Compatibility) =
@@ -218,6 +228,29 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
         fun isValidHost(host: String): Boolean {
             val parts = host.split('.')
             return parts.size == 4 && parts.all { p -> p.toIntOrNull()?.let { it in 0..255 } == true && p.length in 1..3 }
+        }
+
+        /** Tries every supported protocol in parallel. Returns the ones that answered + the Android TV error. */
+        suspend fun probeAll(tls: TlsConnector, host: String): Pair<List<ProtocolOption>, Throwable?> = coroutineScope {
+            val atv = async { runCatching { probeCompatibility(tls, host) } }
+            val roku = async { runCatching { RokuTransport.deviceInfo(host) }.getOrNull() }
+            val adb = async { AdbTransport.probe(host) }
+            val tcl = async { runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, TclTransport.PORT), 2_000) }; true }.getOrDefault(false) }
+            awaitAll(atv, roku, adb, tcl)
+            val options = buildList {
+                atv.await().getOrNull()?.let { add(ProtocolOption(Protocol.ANDROID_TV, it)) }
+                roku.await()?.let { add(ProtocolOption(Protocol.ROKU, Protocol.ROKU.idPrefix + (it.serial ?: host), it.name)) }
+                if (adb.await()) add(ProtocolOption(Protocol.ADB, Protocol.ADB.idPrefix + host))
+                if (tcl.await()) add(ProtocolOption(Protocol.TCL_NSCREEN, Protocol.TCL_NSCREEN.idPrefix + host))
+            }
+            options to atv.await().exceptionOrNull()
+        }
+
+        fun noProtocolMessage(atvError: Throwable?, fireTv: Boolean): String {
+            val base = if (atvError != null && atvError.toRemoteError() is RemoteError.Timeout) RemoteError.Timeout().message!!
+            else "Aucun service de télécommande ouvert (Android TV Remote, Roku, ADB, TCL)."
+            return base + if (fireTv) " Fire TV : active Paramètres → Ma Fire TV → Options pour les développeurs → Débogage ADB, puis relance la recherche. Ou utilise le mode Bluetooth."
+            else " Utilise le mode Bluetooth, ou active le débogage ADB réseau dans les options développeur de la TV puis relance la recherche."
         }
 
         /** Opens a TLS session on port 6467. Returns the TV certificate fingerprint. Throws on failure. */

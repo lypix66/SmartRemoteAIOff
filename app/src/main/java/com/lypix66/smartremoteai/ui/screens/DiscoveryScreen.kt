@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.NetworkCheck
@@ -57,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lypix66.smartremoteai.discovery.Compatibility
 import com.lypix66.smartremoteai.discovery.DiscoveredTv
+import com.lypix66.smartremoteai.discovery.ProtocolOption
+import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.ui.DiscoveryViewModel
 import com.lypix66.smartremoteai.ui.components.GlassCard
 import com.lypix66.smartremoteai.ui.components.GlowBackground
@@ -75,12 +78,17 @@ fun ScreenHeader(title: String, onBack: (() -> Unit)?, actions: @Composable () -
 }
 
 @Composable
-fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) -> Unit, onOpenRemote: () -> Unit, onDiagnostics: () -> Unit) {
+fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) -> Unit, onOpenRemote: () -> Unit, onDiagnostics: () -> Unit, onBluetooth: () -> Unit) {
     val vm: DiscoveryViewModel = viewModel()
     val found by vm.found.collectAsState()
     val scanning by vm.scanning.collectAsState()
     val message by vm.message.collectAsState()
     var showManual by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf<DiscoveredTv?>(null) }
+    val use: (DiscoveredTv, ProtocolOption) -> Unit = { tv, option ->
+        if (option.protocol == Protocol.ANDROID_TV) onPair(tv.host, tv.name)
+        else { vm.useProtocol(tv, option); onOpenRemote() }
+    }
 
     GlowBackground {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp)) {
@@ -100,9 +108,11 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) 
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(found, key = { it.host }) { tv ->
                     DiscoveredRow(tv) {
+                        val compat = tv.compatibility as? Compatibility.Compatible ?: return@DiscoveredRow
                         when {
                             tv.savedId != null -> { vm.connectSaved(tv.savedId); onOpenRemote() }
-                            tv.compatibility is Compatibility.Compatible -> onPair(tv.host, tv.name)
+                            compat.options.size == 1 -> use(tv, compat.options.first())
+                            else -> choosing = tv
                         }
                     }
                 }
@@ -116,7 +126,25 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String) 
                 SecondaryButton("Relancer", Modifier.weight(1f), Icons.Rounded.Refresh) { vm.scan() }
                 SecondaryButton("Adresse IP", Modifier.weight(1f), Icons.Rounded.Add) { showManual = true }
             }
+            SecondaryButton("Mode Bluetooth (sans Wi-Fi)", Modifier.fillMaxWidth().padding(bottom = 14.dp), Icons.Rounded.Bluetooth, onBluetooth)
         }
+    }
+
+    choosing?.let { tv ->
+        val options = (tv.compatibility as? Compatibility.Compatible)?.options.orEmpty()
+        AlertDialog(
+            onDismissRequest = { choosing = null }, containerColor = Palette.SurfaceHigh,
+            title = { Text("Comment piloter ${tv.name} ?") },
+            text = {
+                Column {
+                    options.forEach { o ->
+                        SecondaryButton(o.protocol.label, Modifier.fillMaxWidth().padding(vertical = 4.dp)) { choosing = null; use(tv, o) }
+                    }
+                    Text("Android TV Remote est le plus complet. ADB demande une autorisation sur la TV.", color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium)
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = null }) { Text("Annuler") } },
+        )
     }
 
     if (showManual) {
@@ -174,7 +202,10 @@ private fun DiscoveredRow(tv: DiscoveredTv, onClick: () -> Unit) {
             Text("${tv.host} · ${tv.sources.joinToString { it.label }}", style = MaterialTheme.typography.bodyMedium, color = Palette.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val (text, color) = when (compat) {
                 Compatibility.Checking -> "Vérification de la compatibilité…" to Palette.TextLow
-                is Compatibility.Compatible -> (if (tv.savedId != null) "Compatible · déjà appairée — toucher pour connecter" else "Compatible · toucher pour appairer") to Palette.Success
+                is Compatibility.Compatible -> {
+                    val via = compat.options.joinToString { it.protocol.label }
+                    (if (tv.savedId != null) "Compatible ($via) · enregistrée — toucher pour connecter" else "Compatible ($via) · toucher pour utiliser") to Palette.Success
+                }
                 is Compatibility.NotCompatible -> compat.reason to Palette.Danger
             }
             Spacer(Modifier.height(4.dp))

@@ -26,11 +26,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.lypix66.smartremoteai.transport.Protocol
+import com.lypix66.smartremoteai.transport.Transport
 import javax.net.ssl.SSLSocket
 
 sealed interface ConnectionState {
     data object Idle : ConnectionState
-    data class Connecting(val tv: SavedTv, val attempt: Int, val lastError: RemoteError? = null) : ConnectionState
+    data class Connecting(val tv: SavedTv, val attempt: Int, val lastError: RemoteError? = null, val hint: String? = null) : ConnectionState
     /** Only reached after the TV sent remote_start: the session is verified, not assumed. */
     data class Connected(val tv: SavedTv, val tvFeatures: Int, val poweredOn: Boolean) : ConnectionState {
         // Only trust the bitmask if it looks like one (key injection is always present).
@@ -52,6 +54,7 @@ class ConnectionManager(
     private val devices: DeviceRepository,
     private val settings: SettingsRepository,
     private val appVersion: String,
+    private val transportFactory: (SavedTv) -> Transport,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow<ConnectionState>(ConnectionState.Idle)
@@ -63,6 +66,7 @@ class ConnectionManager(
 
     private var job: Job? = null
     @Volatile private var socket: SSLSocket? = null
+    @Volatile private var transport: Transport? = null
     private val writeLock = Mutex()
     private var target: SavedTv? = null
 
@@ -115,7 +119,7 @@ class ConnectionManager(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                lastError = if (TlsConnector.isMismatch(e)) RemoteError.CertificateChanged() else e.toRemoteError(commandPort = true)
+                lastError = if (TlsConnector.isMismatch(e)) RemoteError.CertificateChanged() else e.toRemoteError(commandPort = tv.protocol == Protocol.ANDROID_TV)
                 Log.w(TAG, "session failed: ${e.javaClass.simpleName}: ${e.message}")
             } finally {
                 closeSocket()
@@ -131,7 +135,26 @@ class ConnectionManager(
         }
     }
 
-    private suspend fun session(tv: SavedTv) = withContext(Dispatchers.IO) {
+    private suspend fun session(tv: SavedTv) {
+        if (tv.protocol == Protocol.ANDROID_TV) atvSession(tv) else transportSession(tv)
+    }
+
+    /** Roku / ADB / TCL / Bluetooth: verified handshake, then health monitoring. */
+    private suspend fun transportSession(tv: SavedTv) {
+        val t = transportFactory(tv)
+        transport = t
+        try {
+            t.open { hint -> (_state.value as? ConnectionState.Connecting)?.let { _state.value = it.copy(hint = hint) } }
+            devices.update(tv.id) { it.copy(lastConnected = System.currentTimeMillis()) }
+            _state.value = ConnectionState.Connected(devices.get(tv.id) ?: tv, t.features, t.poweredOn)
+            t.monitor()
+        } finally {
+            transport = null
+            t.close()
+        }
+    }
+
+    private suspend fun atvSession(tv: SavedTv) = withContext(Dispatchers.IO) {
         val s = tls.open(tv.host, RemoteProtocol.PORT, readTimeoutMs = READ_TIMEOUT_MS, expectedFingerprint = tv.remoteFingerprint)
         socket = s
         val remoteFp = TlsConnector.fingerprint(TlsConnector.peerCertificate(s))
@@ -194,12 +217,14 @@ class ConnectionManager(
     suspend fun sendKey(keyCode: Int, direction: Int = RemoteProtocol.DIRECTION_SHORT) {
         val c = requireConnected()
         if (keyCode == KeyCode.POWER && !c.supports(RemoteProtocol.FEATURE_POWER)) throw RemoteError.Unsupported("La touche Power")
+        transport?.let { t -> try { t.key(keyCode) } catch (e: Exception) { throw e.toRemoteError() }; return }
         try { write(RemoteProtocol.key(keyCode, direction)) } catch (e: Exception) { onWriteFailure(e) }
     }
 
     suspend fun sendText(text: String) {
         val c = requireConnected()
         if (!c.supports(RemoteProtocol.FEATURE_IME)) throw RemoteError.Unsupported("La saisie de texte")
+        transport?.let { t -> try { t.text(text) } catch (e: Exception) { throw e.toRemoteError() }; return }
         val field = _ime.value ?: throw RemoteError.NoTextField()
         try { write(RemoteProtocol.imeText(field.imeCounter, field.fieldCounter, text)) } catch (e: Exception) { onWriteFailure(e) }
     }
@@ -207,6 +232,7 @@ class ConnectionManager(
     suspend fun openLink(link: String) {
         val c = requireConnected()
         if (!c.supports(RemoteProtocol.FEATURE_APP_LINK)) throw RemoteError.Unsupported("L'ouverture d'applications")
+        transport?.let { t -> try { t.link(link) } catch (e: Exception) { throw e.toRemoteError() }; return }
         try { write(RemoteProtocol.appLink(link)) } catch (e: Exception) { onWriteFailure(e) }
     }
 
@@ -218,6 +244,8 @@ class ConnectionManager(
     private fun closeSocket() {
         runCatching { socket?.close() }
         socket = null
+        transport?.let { runCatching { it.close() } }
+        transport = null
     }
 
     companion object {

@@ -93,6 +93,7 @@ import com.lypix66.smartremoteai.core.RemoteError
 import com.lypix66.smartremoteai.data.Settings
 import com.lypix66.smartremoteai.protocol.KeyCode
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
+import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.ui.RemoteViewModel
 import com.lypix66.smartremoteai.ui.components.GlassCard
 import com.lypix66.smartremoteai.ui.components.GlowBackground
@@ -152,7 +153,7 @@ private fun TopBar(state: ConnectionState, onDevices: () -> Unit, onSettings: ()
     val (name, label, color) = when (state) {
         ConnectionState.Idle -> Triple("SmartRemote AI", "Non connecté", Palette.TextLow)
         is ConnectionState.Connecting -> Triple(state.tv.name, if (state.attempt > 1) "Reconnexion (essai ${state.attempt})…" else "Connexion…", Palette.Warning)
-        is ConnectionState.Connected -> Triple(state.tv.name, if (state.poweredOn) "Connecté" else "Connecté · TV en veille", Palette.Success)
+        is ConnectionState.Connected -> Triple(state.tv.name, (if (state.poweredOn) "Connecté" else "Connecté · TV en veille") + " · " + state.tv.protocol.label, Palette.Success)
         is ConnectionState.Failed -> Triple(state.tv.name, "Déconnecté", Palette.Danger)
     }
     val dot by animateColorAsState(color, label = "status")
@@ -178,15 +179,15 @@ private fun StatusBanner(state: ConnectionState, onRetry: () -> Unit, onDiagnost
                 Text(state.error.message ?: "Erreur", color = Palette.TextHigh, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.error is RemoteError.NotPaired || state.error is RemoteError.CertificateChanged)
+                    if (state.tv.protocol == Protocol.ANDROID_TV && (state.error is RemoteError.NotPaired || state.error is RemoteError.CertificateChanged))
                         SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(state.tv.host, state.tv.name) }
                     else SecondaryButton("Réessayer", Modifier.weight(1f), onClick = onRetry)
                     SecondaryButton("Diagnostic", Modifier.weight(1f), onClick = onDiagnostics)
                 }
             }
         }
-        is ConnectionState.Connecting -> state.lastError?.let {
-            Text(it.message ?: "", color = Palette.Warning, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp))
+        is ConnectionState.Connecting -> (state.hint ?: state.lastError?.message)?.let {
+            GlassCard(Modifier.fillMaxWidth()) { Text(it, color = if (state.hint != null) Palette.Glow else Palette.Warning, style = MaterialTheme.typography.bodyMedium) }
         }
         ConnectionState.Idle -> GlassCard(Modifier.fillMaxWidth()) {
             Column {
@@ -368,18 +369,22 @@ private fun KeyboardPanel(enabled: Boolean, connected: ConnectionState.Connected
     val k: (Int) -> Unit = { key(it, RemoteProtocol.DIRECTION_SHORT) }
     var text by rememberSaveable { mutableStateOf("") }
     val imeSupported = connected?.supports(RemoteProtocol.FEATURE_IME) ?: true
+    // Only Android TV Remote reports the focused text field; other protocols type straight into the TV.
+    val direct = connected != null && connected.tv.protocol != Protocol.ANDROID_TV
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         GlassCard(Modifier.fillMaxWidth()) {
             Column {
                 val (title, color) = when {
                     !imeSupported -> "Cette TV n'annonce pas la saisie de texte." to Palette.Danger
+                    direct -> "Saisie directe (${connected!!.tv.protocol.label})" to Palette.Success
                     ime != null -> "Champ actif sur la TV${ime.label?.let { " : $it" }.orEmpty()}" to Palette.Success
                     else -> "Aucun champ de texte actif" to Palette.Warning
                 }
                 Text(title, color = color, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    if (ime != null) "Contenu actuel : « ${ime.text} »"
+                    if (direct) "Sélectionne d'abord un champ de recherche sur la TV, puis envoie le texte : il est tapé caractère par caractère."
+                    else if (ime != null) "Contenu actuel : « ${ime.text} »"
                     else "Sur la TV, sélectionne une barre de recherche (YouTube, Google TV, navigateur…). Certaines applis comme Netflix utilisent leur propre clavier à l'écran : utilise alors les flèches.",
                     color = Palette.TextLow, style = MaterialTheme.typography.bodyMedium,
                 )
@@ -394,7 +399,7 @@ private fun KeyboardPanel(enabled: Boolean, connected: ConnectionState.Connected
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Glow, unfocusedBorderColor = Palette.Stroke),
         )
         Spacer(Modifier.height(12.dp))
-        PrimaryButton("Envoyer à la TV", Modifier.fillMaxWidth(), enabled = enabled && text.isNotEmpty() && ime != null, icon = Icons.AutoMirrored.Rounded.Send) { sendText(text) }
+        PrimaryButton("Envoyer à la TV", Modifier.fillMaxWidth(), enabled = enabled && text.isNotEmpty() && (ime != null || direct), icon = Icons.AutoMirrored.Rounded.Send) { sendText(text) }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconKey(Icons.Rounded.Backspace, "Effacer", Modifier.weight(1f).height(54.dp), enabled, repeat = true) { k(KeyCode.DEL) }

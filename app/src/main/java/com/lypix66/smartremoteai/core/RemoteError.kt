@@ -25,6 +25,7 @@ sealed class RemoteError(message: String, val fatal: Boolean = false) : Exceptio
     class NoTextField : RemoteError("Aucun champ de texte n'est actif sur la TV. Sélectionne d'abord une barre de recherche sur la TV.")
     class Tls(detail: String?) : RemoteError("Échec de la connexion sécurisée${detail?.let { " ($it)" }.orEmpty()}.")
     class Other(detail: String) : RemoteError(detail)
+    class Rejected(detail: String) : RemoteError(detail, fatal = true)
 }
 
 /** Maps low-level exceptions to RemoteError. [afterPairing] = connection on the command port. */

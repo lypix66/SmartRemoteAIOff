@@ -11,6 +11,10 @@ import com.lypix66.smartremoteai.core.toRemoteError
 import com.lypix66.smartremoteai.data.Settings
 import com.lypix66.smartremoteai.devices.SavedTv
 import com.lypix66.smartremoteai.diagnostics.DiagnosticCheck
+import com.lypix66.smartremoteai.discovery.DiscoveredTv
+import com.lypix66.smartremoteai.discovery.ProtocolOption
+import com.lypix66.smartremoteai.transport.BtDevice
+import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
 import com.lypix66.smartremoteai.security.TlsConnector
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -52,6 +56,13 @@ class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun connectSaved(id: String) { container.devices.get(id)?.let { container.connection.connect(it) } }
+
+    /** Saves a TV reachable through a non-Android-TV protocol (no PIN pairing exists for those) and connects. */
+    fun useProtocol(tv: DiscoveredTv, option: ProtocolOption) {
+        val saved = SavedTv(id = option.id, name = option.name ?: tv.name, host = tv.host, pairingCert = "", protocol = option.protocol)
+        container.devices.upsert(saved)
+        container.connection.connect(saved)
+    }
 
     override fun onCleared() { container.discovery.stop() }
 }
@@ -162,5 +173,52 @@ class DiagnosticsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _checks.value = try { container.diagnostics.run(host.trim()) } finally { _running.value = false }
         }
+    }
+}
+
+class BluetoothViewModel(app: Application) : AndroidViewModel(app) {
+    private val manager = container.bluetooth
+    val connected = manager.connected
+    val registered = manager.registered
+    private val _bonded = MutableStateFlow<List<BtDevice>>(emptyList())
+    val bonded: StateFlow<List<BtDevice>> = _bonded.asStateFlow()
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    val phoneName get() = manager.phoneName
+
+    fun refresh() {
+        _message.value = manager.unavailableReason()
+        _bonded.value = if (manager.hasPermission()) manager.bondedDevices() else emptyList()
+    }
+
+    /** Activates the HID profile so the TV can find the phone as a Bluetooth accessory. */
+    fun prepare() {
+        viewModelScope.launch {
+            container.connection.disconnect()
+            try { manager.register(); _message.value = null } catch (e: Exception) { _message.value = e.toRemoteError().message }
+            refresh()
+        }
+    }
+
+    /** Connection success is observed through [connected] by the screen, which then calls [save]. */
+    fun connect(device: BtDevice) {
+        _busy.value = true
+        viewModelScope.launch {
+            try {
+                manager.register()
+                manager.connect(device.address)
+            } catch (e: Exception) {
+                _message.value = e.toRemoteError().message
+            } finally { _busy.value = false }
+        }
+    }
+
+    /** The TV connected by itself (pairing started from the TV): remember it. */
+    fun save(device: BtDevice) {
+        val tv = SavedTv(id = Protocol.BLUETOOTH.idPrefix + device.address, name = device.name, host = device.address, pairingCert = "", protocol = Protocol.BLUETOOTH)
+        container.devices.upsert(tv)
+        container.connection.connect(tv)
     }
 }

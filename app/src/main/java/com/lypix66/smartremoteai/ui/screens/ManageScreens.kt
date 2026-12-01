@@ -58,6 +58,7 @@ import com.lypix66.smartremoteai.connection.ConnectionState
 import com.lypix66.smartremoteai.data.DoubleTapAction
 import com.lypix66.smartremoteai.devices.SavedTv
 import com.lypix66.smartremoteai.diagnostics.CheckStatus
+import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.ui.DevicesViewModel
 import com.lypix66.smartremoteai.ui.DiagnosticsViewModel
 import com.lypix66.smartremoteai.ui.SettingsViewModel
@@ -97,7 +98,7 @@ fun DevicesScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpenRemote: () -> Uni
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(tv.name, style = MaterialTheme.typography.titleMedium, color = Palette.TextHigh, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(tv.host + (if (tv.lastConnected > 0) " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(tv.lastConnected)) else ""), style = MaterialTheme.typography.bodyMedium, color = Palette.TextLow)
+                                    Text(tv.protocol.label + " · " + tv.host + (if (tv.lastConnected > 0) " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(tv.lastConnected)) else ""), style = MaterialTheme.typography.bodyMedium, color = Palette.TextLow)
                                 }
                                 IconButton(onClick = { renaming = tv }) { Icon(Icons.Rounded.Edit, "Renommer", tint = Palette.TextLow) }
                                 IconButton(onClick = { deleting = tv }) { Icon(Icons.Rounded.Delete, "Supprimer", tint = Palette.Danger) }
@@ -108,7 +109,7 @@ fun DevicesScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpenRemote: () -> Uni
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 SecondaryButton("Se connecter", Modifier.weight(1f)) { vm.connect(tv); onOpenRemote() }
-                                SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(tv.host, tv.name) }
+                                if (tv.protocol == Protocol.ANDROID_TV) SecondaryButton("Ré-appairer", Modifier.weight(1f)) { onRepair(tv.host, tv.name) }
                             }
                         }
                     }

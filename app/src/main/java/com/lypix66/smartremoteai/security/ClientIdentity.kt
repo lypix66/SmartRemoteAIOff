@@ -51,6 +51,10 @@ class ClientIdentity {
     private val privateKey: PrivateKey
         get() { ensureKey(); return keyStore.getKey(ALIAS, null) as PrivateKey }
 
+    /** Raw PKCS#1 v1.5 signature of pre-hashed data (ADB authentication). */
+    fun signPkcs1Raw(data: ByteArray): ByteArray =
+        java.security.Signature.getInstance("NONEwithRSA").run { initSign(privateKey); update(data); sign() }
+
     /** Forgets the identity: every TV will require a new pairing. */
     fun reset() { if (keyStore.containsAlias(ALIAS)) keyStore.deleteEntry(ALIAS) }
 

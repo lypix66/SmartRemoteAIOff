@@ -9,6 +9,12 @@ import com.lypix66.smartremoteai.diagnostics.NetworkDiagnostics
 import com.lypix66.smartremoteai.discovery.DiscoveryRepository
 import com.lypix66.smartremoteai.security.ClientIdentity
 import com.lypix66.smartremoteai.security.TlsConnector
+import com.lypix66.smartremoteai.transport.AdbTransport
+import com.lypix66.smartremoteai.transport.BluetoothHidManager
+import com.lypix66.smartremoteai.transport.BluetoothTransport
+import com.lypix66.smartremoteai.transport.Protocol
+import com.lypix66.smartremoteai.transport.RokuTransport
+import com.lypix66.smartremoteai.transport.TclTransport
 
 /** Manual dependency container (simple, no DI framework needed). */
 class AppContainer(app: Application) {
@@ -18,7 +24,16 @@ class AppContainer(app: Application) {
     val settings = SettingsRepository(app)
     val discovery = DiscoveryRepository(app, tls, devices)
     val diagnostics = NetworkDiagnostics(app, tls)
-    val connection = ConnectionManager(tls, devices, settings, BuildConfig.VERSION_NAME)
+    val bluetooth = BluetoothHidManager(app)
+    val connection = ConnectionManager(tls, devices, settings, BuildConfig.VERSION_NAME) { tv ->
+        when (tv.protocol) {
+            Protocol.ROKU -> RokuTransport(tv.host)
+            Protocol.ADB -> AdbTransport(tv.host, identity)
+            Protocol.TCL_NSCREEN -> TclTransport(tv.host)
+            Protocol.BLUETOOTH -> BluetoothTransport(bluetooth, tv.host)
+            Protocol.ANDROID_TV -> error("handled by ConnectionManager")
+        }
+    }
     fun newPairingSession() = PairingSession(tls, identity, "SmartRemote AI (${android.os.Build.MODEL})")
 }
 
