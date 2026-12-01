@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "SmartRemoteAI"
 include(":app")
 include(":camera")
-include(":revente")
+include(":carnet")

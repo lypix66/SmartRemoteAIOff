@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.ReventeScan" parent="android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Carnet" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>
