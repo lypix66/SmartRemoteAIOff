@@ -23,7 +23,7 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Build debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :camera:assembleDebug
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :camera:assembleDebug :revente:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: SmartRemoteAI-debug-apk
@@ -34,5 +34,11 @@ jobs:
         with:
           name: CameraPerso-debug-apk
           path: camera/build/outputs/apk/debug/camera-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReventeScan-debug-apk
+          path: revente/build/outputs/apk/debug/revente-debug.apk
           if-no-files-found: error
           retention-days: 14
