@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Refresh
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lypix66.smartremoteai.discovery.Compatibility
 import com.lypix66.smartremoteai.discovery.DiscoveredTv
+import com.lypix66.smartremoteai.discovery.DiscoverySource
 import com.lypix66.smartremoteai.discovery.ProtocolOption
 import com.lypix66.smartremoteai.transport.Protocol
 import com.lypix66.smartremoteai.ui.DiscoveryViewModel
@@ -107,7 +109,7 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String, 
             SectionTitle("Appareils détectés")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(found, key = { it.host }) { tv ->
-                    DiscoveredRow(tv) {
+                    DiscoveredRow(tv, onRemove = { vm.remove(tv) }) {
                         if (tv.compatibility is Compatibility.NotCompatible) { vm.retry(tv); return@DiscoveredRow }
                         val compat = tv.compatibility as? Compatibility.Compatible ?: return@DiscoveredRow
                         when {
@@ -188,7 +190,7 @@ private fun Radar(active: Boolean) {
 }
 
 @Composable
-private fun DiscoveredRow(tv: DiscoveredTv, onClick: () -> Unit) {
+private fun DiscoveredRow(tv: DiscoveredTv, onRemove: () -> Unit, onClick: () -> Unit) {
     val compat = tv.compatibility
     val usable = compat is Compatibility.Compatible
     Row(
@@ -215,7 +217,9 @@ private fun DiscoveredRow(tv: DiscoveredTv, onClick: () -> Unit) {
         when (compat) {
             Compatibility.Checking -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Palette.Glow)
             is Compatibility.Compatible -> Icon(Icons.Rounded.CheckCircle, null, tint = Palette.Success)
-            is Compatibility.NotCompatible -> Icon(Icons.Rounded.ErrorOutline, null, tint = Palette.Danger)
+            is Compatibility.NotCompatible ->
+                if (DiscoverySource.MANUAL in tv.sources) IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, "Retirer cette adresse", tint = Palette.TextLow) }
+                else Icon(Icons.Rounded.ErrorOutline, null, tint = Palette.Danger)
         }
     }
 }

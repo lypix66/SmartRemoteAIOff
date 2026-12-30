@@ -172,17 +172,24 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
     fun stop() { scanJob?.cancel() }
 
     /** Checks one listed device again (it may have been asleep). */
-    fun retry(host: String) = startProbe(host)
+    fun retry(host: String) = startProbe(host, wake = true)
 
     /** Adds a TV by IP. Returns false if the address is syntactically invalid. */
     fun addManual(rawHost: String): Boolean {
         val host = rawHost.trim()
         if (!isValidHost(host)) return false
-        onFound(host, "TV ($host)", DiscoverySource.MANUAL, forceProbe = true)
+        onFound(host, "TV ($host)", DiscoverySource.MANUAL)
+        startProbe(host, wake = true)
         return true
     }
 
-    private fun onFound(host: String, name: String, source: DiscoverySource, forceProbe: Boolean = false) {
+    /** Takes a manually added address off the list. */
+    fun remove(host: String) {
+        probes.remove(host)?.cancel()
+        _found.update { list -> list.filterNot { it.host == host } }
+    }
+
+    private fun onFound(host: String, name: String, source: DiscoverySource) {
         var verify = false
         _found.update { list ->
             val existing = list.firstOrNull { it.host == host }
@@ -197,13 +204,14 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
                 list.map { if (it.host == host) it.copy(name = betterName, sources = it.sources + source) else it }
             }
         }
-        if (verify || forceProbe) startProbe(host)
+        if (verify) startProbe(host)
     }
 
-    private fun startProbe(host: String) {
+    /** [wake] = the user pointed at this very device: wake it like a connection would. Never done for a mere search. */
+    private fun startProbe(host: String, wake: Boolean = false) {
         _found.update { list -> list.map { if (it.host == host) it.copy(compatibility = Compatibility.Checking) else it } }
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            val (options, atvError) = probeWithRetry(host)
+            val (options, atvError) = probeWithRetry(host, wake)
             ensureActive() // a newer check of the same host has taken over
             publishProbe(host, options, atvError)
         }
@@ -212,8 +220,9 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
     }
 
     /** One missed answer proves nothing (TV waking up, lost packet): only give up after several tries. */
-    private suspend fun probeWithRetry(host: String): Pair<List<ProtocolOption>, Throwable?> {
+    private suspend fun probeWithRetry(host: String, wake: Boolean = false): Pair<List<ProtocolOption>, Throwable?> {
         var result = probeAll(tls, host, macs[host])
+        if (wake && result.first.isEmpty()) FireTvApi.wake(host, macs[host], deadlineMs = 8_000)
         for (pause in PROBE_RETRY_MS) {
             if (!shouldRetry(result.first, result.second)) break
             delay(pause)
@@ -385,7 +394,7 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
         private const val WIFI_WAIT_MS = 5_000L
         private val PROBE_RETRY_MS = longArrayOf(1_500, 4_000)
         private val MAIN_PORTS = listOf(FireTvApi.DIAL_PORT, PairingProtocol.PORT)
-        private val OTHER_PORTS = listOf(RokuTransport.PORT, AdbTransport.PORT, TclTransport.PORT)
+        private val OTHER_PORTS = listOf(FireTvApi.PORT, RokuTransport.PORT, AdbTransport.PORT, TclTransport.PORT)
 
         /** Nothing answered, or only a fallback protocol while the main one was too slow to answer. */
         internal fun shouldRetry(options: List<ProtocolOption>, atvError: Throwable?): Boolean =
@@ -414,11 +423,12 @@ class DiscoveryRepository(context: Context, private val tls: TlsConnector, priva
             options to atv.await().exceptionOrNull()
         }
 
-        fun noProtocolMessage(atvError: Throwable?, fireTv: Boolean): String {
-            val base = if (atvError != null && atvError.toRemoteError() is RemoteError.Timeout) RemoteError.Timeout().message!!
-            else "Aucun service de télécommande ouvert (Android TV Remote, Roku, ADB, TCL)."
-            return base + if (fireTv) " Fire TV : active Paramètres → Ma Fire TV → Options pour les développeurs → Débogage ADB, puis relance la recherche. Ou utilise le mode Bluetooth."
-            else " Utilise le mode Bluetooth, ou active le débogage ADB réseau dans les options développeur de la TV puis relance la recherche."
+        /** Says what was really observed: nobody at this address, or a device without any remote-control service. */
+        fun noProtocolMessage(atvError: Throwable?, fireTv: Boolean): String = when (atvError?.toRemoteError()) {
+            is RemoteError.Timeout, is RemoteError.Unreachable ->
+                "Rien ne répond à cette adresse : TV éteinte ou en veille profonde, ou adresse changée par la box. Compare avec l'adresse IP affichée dans les paramètres réseau de la TV."
+            else -> "Un appareil répond, mais aucun service de télécommande n'est ouvert (Fire TV, Android TV, Roku, ADB, TCL)." +
+                if (fireTv) " Allume la TV avec sa télécommande et attends l'écran d'accueil." else " Vérifie que c'est bien l'adresse de la TV et qu'elle est allumée."
         }
 
         /** Opens a TLS session on port 6467. Returns the TV certificate fingerprint. Throws on failure. */

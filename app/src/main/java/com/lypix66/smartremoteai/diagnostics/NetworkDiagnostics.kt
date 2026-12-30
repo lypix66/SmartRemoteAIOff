@@ -53,9 +53,9 @@ class NetworkDiagnostics(private val lan: LanNetwork, private val tls: TlsConnec
         }
 
         checks += portScan(host)
-        val (options, _) = DiscoveryRepository.probeAll(tls, host)
+        val (options, atvError) = DiscoveryRepository.probeAll(tls, host)
         checks += if (options.isNotEmpty()) DiagnosticCheck("Protocoles de télécommande", CheckStatus.OK, "Compatible via : " + options.joinToString { it.protocol.label } + ".")
-        else DiagnosticCheck("Protocoles de télécommande", CheckStatus.ERROR, DiscoveryRepository.noProtocolMessage(null, false))
+        else DiagnosticCheck("Protocoles de télécommande", CheckStatus.ERROR, DiscoveryRepository.noProtocolMessage(atvError, false))
 
         val remote = tcp(host, RemoteProtocol.PORT)
         val pairing = tcp(host, PairingProtocol.PORT)

@@ -86,13 +86,21 @@ object FireTvApi {
         runCatching { LanHttp.request(host, DIAL_PORT, "POST", "/apps/FireTVRemote", timeoutMs = 3_000) }
     }
 
-    /** True if the host runs the Fire TV remote service (DIAL app "FireTVRemote"). */
+    /**
+     * True if the host runs the Fire TV remote service: DIAL app "FireTVRemote", or else the command API itself.
+     * Commands only use the latter, so a TV whose DIAL service is silent can be controlled all the same.
+     */
     suspend fun isFireTv(host: String): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
+        val dial = runCatching {
             val r = LanHttp.request(host, DIAL_PORT, "GET", "/apps/FireTVRemote", timeoutMs = 2_500)
             r.code == 200 && r.body.contains("FireTVRemote")
         }.getOrDefault(false)
+        dial || commandApiAnswers(host)
     }
+
+    /** 401/403 is what a phone that is not paired yet gets. Other codes can come from any web server. */
+    private fun commandApiAnswers(host: String): Boolean =
+        runCatching { call(host, "GET", "/v1/FireTV/status").code in setOf(200, 401, 403) }.getOrDefault(false)
 
     /** Any HTTP answer from the command API (even 403) means the TV is awake. */
     fun isAwake(host: String, timeoutMs: Int = 1_200): Boolean =

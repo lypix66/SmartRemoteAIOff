@@ -12,8 +12,8 @@ android {
         applicationId = "com.lypix66.smartremoteai"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.4.1"
     }
 
     // Upload key for Google Play, provided by CI secrets (never committed).

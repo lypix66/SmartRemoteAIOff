@@ -57,6 +57,7 @@ L'application teste automatiquement chaque TV trouvée avec tous les protocoles,
 | La box bloque les annonces (mDNS/SSDP) | TV invisible | Balayage direct des adresses du réseau |
 | La TV ne répond pas à la première vérification | « Non compatible » jusqu'à la fin | 3 essais, puis « Toucher pour réessayer » |
 | TV qui garde la connexion HTTP ouverte | Bonne réponse ignorée (délai dépassé) | Réponse lue |
+| Fire TV dont le service DIAL ne répond pas (1.4.1) | Indétectable, alors que les commandes marchaient | Détectée par son service de commande (port 8080) |
 | Wi-Fi sans Internet, données mobiles actives | Recherche envoyée sur la 4G/5G | Tout passe par le Wi-Fi |
 | La box donne une autre adresse IP à la TV | Échec permanent | TV retrouvée par son identité (Android TV, Fire TV, Roku) |
 | TV en cours de démarrage | « Il faut refaire l'appairage » à tort | Nouveaux essais avant de conclure |

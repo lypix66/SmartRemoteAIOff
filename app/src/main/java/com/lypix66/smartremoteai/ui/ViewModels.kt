@@ -62,6 +62,7 @@ class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun retry(tv: DiscoveredTv) = container.discovery.retry(tv.host)
+    fun remove(tv: DiscoveredTv) = container.discovery.remove(tv.host)
 
     fun addManual(ip: String): Boolean {
         val ok = container.discovery.addManual(ip)

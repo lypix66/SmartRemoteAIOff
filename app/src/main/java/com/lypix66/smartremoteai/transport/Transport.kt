@@ -4,10 +4,10 @@ import com.lypix66.smartremoteai.core.RemoteError
 import com.lypix66.smartremoteai.protocol.KeyCode
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.net.SocketTimeoutException
 
 /** Remote-control protocols supported by the app. The Android TV one lives in ConnectionManager. */
 enum class Protocol(val label: String, val idPrefix: String) {
@@ -84,7 +84,7 @@ object LanHttp {
         var headersDone = false
         while (buf.size() <= 512_000) {
             if (expected in 0..buf.size()) break
-            val n = try { input.read(chunk) } catch (e: SocketTimeoutException) { if (headersDone) break else throw e }
+            val n = try { input.read(chunk) } catch (e: IOException) { if (headersDone) break else throw e } // slow or abrupt end: keep the answer
             if (n < 0) break
             buf.write(chunk, 0, n)
             if (!headersDone) {
