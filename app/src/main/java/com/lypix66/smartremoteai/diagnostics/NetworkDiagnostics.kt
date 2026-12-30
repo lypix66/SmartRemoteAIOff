@@ -1,10 +1,8 @@
 package com.lypix66.smartremoteai.diagnostics
 
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import com.lypix66.smartremoteai.core.toRemoteError
 import com.lypix66.smartremoteai.discovery.DiscoveryRepository
+import com.lypix66.smartremoteai.net.LanNetwork
 import com.lypix66.smartremoteai.protocol.PairingProtocol
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
 import com.lypix66.smartremoteai.security.TlsConnector
@@ -22,18 +20,14 @@ enum class CheckStatus { OK, WARNING, ERROR, SKIPPED }
 data class DiagnosticCheck(val title: String, val status: CheckStatus, val detail: String)
 
 /** Step-by-step network checks that explain *why* a TV cannot be reached. */
-class NetworkDiagnostics(context: Context, private val tls: TlsConnector) {
-    private val connectivity = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-
+class NetworkDiagnostics(private val lan: LanNetwork, private val tls: TlsConnector) {
     data class PhoneNetwork(val onWifi: Boolean, val address: Inet4Address?, val prefix: Int)
 
+    /** The Wi-Fi counts even when Android prefers mobile data for Internet access. */
     fun phoneNetwork(): PhoneNetwork {
-        val network = connectivity.activeNetwork
-        val caps = network?.let { connectivity.getNetworkCapabilities(it) }
-        val onWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true || caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        val link = network?.let { connectivity.getLinkProperties(it) }
-        val v4 = link?.linkAddresses?.firstOrNull { it.address is Inet4Address }
-        return PhoneNetwork(onWifi, v4?.address as? Inet4Address, v4?.prefixLength ?: 0)
+        lan.refresh()
+        val v4 = lan.subnets().firstOrNull()
+        return PhoneNetwork(lan.isUp(), v4?.address, v4?.prefix ?: 0)
     }
 
     suspend fun run(host: String?): List<DiagnosticCheck> = withContext(Dispatchers.IO) {

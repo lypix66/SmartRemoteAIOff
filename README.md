@@ -3,7 +3,7 @@
 Télécommande Android (Kotlin + Jetpack Compose) pour téléviseurs **Android TV / Google TV**. Elle utilise le protocole officiel **Android TV Remote Service v2**, le même que l'application Google TV. Tout passe par le réseau Wi-Fi local, sans cloud.
 
 ## Fonctions
-- **Découverte** des TV par mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) et SSDP/DIAL, ou par adresse IP saisie à la main.
+- **Découverte** des TV par mDNS (`_androidtvremote2._tcp`, `_amzn-wplay._tcp`, `_googlecast._tcp`), SSDP/DIAL et **balayage des adresses du réseau** (utile quand la box bloque les annonces), ou par adresse IP saisie à la main.
   Une TV n'est déclarée **compatible qu'après une vraie connexion sécurisée** sur son port d'appairage (6467).
 - **Appairage** par le code à 6 caractères affiché sur la TV. La clé privée du téléphone est générée et conservée dans **Android Keystore**.
   Le certificat de la TV est mémorisé : une TV usurpée est rejetée.
@@ -29,6 +29,7 @@ Télécommande Android (Kotlin + Jetpack Compose) pour téléviseurs **Android T
 ```
 protocol/     protobuf minimal, messages d'appairage et de commande (Kotlin pur, testé)
 security/     identité client Keystore, connexions TLS mutuelles et épinglage
+net/          suivi du Wi-Fi, balayage du réseau local
 discovery/    mDNS (NSD), SSDP/DIAL, sonde de compatibilité
 connection/   session d'appairage, ConnectionManager (keep-alive, reconnexion, commandes)
 devices/      TV enregistrées          data/  réglages          diagnostics/  tests réseau

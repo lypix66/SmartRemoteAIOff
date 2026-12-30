@@ -108,6 +108,7 @@ fun DiscoveryScreen(onBack: (() -> Unit)?, onPair: (host: String, name: String, 
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(found, key = { it.host }) { tv ->
                     DiscoveredRow(tv) {
+                        if (tv.compatibility is Compatibility.NotCompatible) { vm.retry(tv); return@DiscoveredRow }
                         val compat = tv.compatibility as? Compatibility.Compatible ?: return@DiscoveredRow
                         when {
                             tv.savedId != null -> { vm.connectSaved(tv.savedId); onOpenRemote() }
@@ -189,13 +190,13 @@ private fun Radar(active: Boolean) {
 @Composable
 private fun DiscoveredRow(tv: DiscoveredTv, onClick: () -> Unit) {
     val compat = tv.compatibility
-    val clickable = compat is Compatibility.Compatible
+    val usable = compat is Compatibility.Compatible
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Palette.Surface)
-            .clickable(enabled = clickable, onClick = onClick).padding(16.dp),
+            .clickable(enabled = compat != Compatibility.Checking, onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Tv, null, tint = if (clickable) Palette.Glow else Palette.TextLow, modifier = Modifier.size(30.dp))
+        Icon(Icons.Rounded.Tv, null, tint = if (usable) Palette.Glow else Palette.TextLow, modifier = Modifier.size(30.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(tv.name, style = MaterialTheme.typography.titleMedium, color = Palette.TextHigh, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -206,7 +207,7 @@ private fun DiscoveredRow(tv: DiscoveredTv, onClick: () -> Unit) {
                     val via = compat.options.joinToString { it.protocol.label }
                     (if (tv.savedId != null) "Compatible ($via) · enregistrée — toucher pour connecter" else "Compatible ($via) · toucher pour utiliser") to Palette.Success
                 }
-                is Compatibility.NotCompatible -> compat.reason to Palette.Danger
+                is Compatibility.NotCompatible -> (compat.reason + " Toucher pour réessayer.") to Palette.Danger
             }
             Spacer(Modifier.height(4.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium, color = color)

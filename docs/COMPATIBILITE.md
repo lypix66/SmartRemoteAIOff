@@ -49,3 +49,19 @@ L'application teste automatiquement chaque TV trouvée avec tous les protocoles,
 | Bluetooth | Android TV, Google TV, Fire TV (pas Roku) | Télécommandes et accessoires → Ajouter un accessoire | Appairage Bluetooth |
 
 **Si rien ne marche** : lance *Paramètres → Diagnostic réseau* avec l'IP de la TV. La ligne « Ports de la TV » identifie son système. Envoie-la au développeur.
+
+## Version 1.4.0 : détection et reconnexion
+| Situation | Avant | Maintenant |
+|---|---|---|
+| Fire TV sur le réseau | Son annonce mDNS (`_amzn-wplay._tcp`) n'était pas écoutée | Écoutée |
+| La box bloque les annonces (mDNS/SSDP) | TV invisible | Balayage direct des adresses du réseau |
+| La TV ne répond pas à la première vérification | « Non compatible » jusqu'à la fin | 3 essais, puis « Toucher pour réessayer » |
+| TV qui garde la connexion HTTP ouverte | Bonne réponse ignorée (délai dépassé) | Réponse lue |
+| Wi-Fi sans Internet, données mobiles actives | Recherche envoyée sur la 4G/5G | Tout passe par le Wi-Fi |
+| La box donne une autre adresse IP à la TV | Échec permanent | TV retrouvée par son identité (Android TV, Fire TV, Roku) |
+| TV en cours de démarrage | « Il faut refaire l'appairage » à tort | Nouveaux essais avant de conclure |
+| Le Wi-Fi revient après une coupure | Il fallait appuyer sur « Réessayer » | Reconnexion immédiate |
+
+Testé automatiquement avec de fausses TV sur le réseau local de la machine de compilation. **Pas encore testé sur une vraie TV.**
+
+Limites qui restent : une TV dont le Wi-Fi est coupé en veille, un Wi-Fi invité ou une box qui isole les appareils entre eux ne peuvent pas être contournés par l'application.

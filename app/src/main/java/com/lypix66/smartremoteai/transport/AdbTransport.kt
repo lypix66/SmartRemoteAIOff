@@ -107,10 +107,10 @@ class AdbTransport(private val host: String, private val identity: ClientIdentit
         socket = s
         val inp = DataInputStream(s.getInputStream().buffered()); input = inp
         val out = s.getOutputStream(); output = out
+        var sentKey = false
         try {
             send(Adb.CNXN, Adb.VERSION, Adb.MAX_PAYLOAD, "host::SmartRemoteAI\u0000".toByteArray())
             var sentSignature = false
-            var sentKey = false
             while (true) {
                 val m = Adb.read(inp)
                 when (m.command) {
@@ -129,6 +129,7 @@ class AdbTransport(private val host: String, private val identity: ClientIdentit
             s.soTimeout = 8_000
         } catch (e: SocketTimeoutException) {
             close()
+            if (!sentKey) throw RemoteError.Timeout() // the TV was just slow: no authorisation was ever asked
             throw RemoteError.Rejected("Autorisation non validée sur la TV. Réessaie et accepte la demande affichée sur la TV.")
         } catch (e: RemoteError) {
             close(); throw e

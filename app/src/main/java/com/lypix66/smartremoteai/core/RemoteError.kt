@@ -19,6 +19,8 @@ sealed class RemoteError(message: String, val fatal: Boolean = false) : Exceptio
     class CertificateChanged : RemoteError("L'identité de la TV a changé (réinitialisation ou autre appareil sur cette IP). Refais l'appairage.", fatal = true)
     class InvalidCode : RemoteError("Code incorrect ou expiré. Vérifie le code affiché sur la TV.")
     class PairingRejected(status: Int) : RemoteError("La TV a refusé l'appairage (code $status). Relance l'appairage.")
+    /** The TV hung up during the handshake without saying why: service restarting, or phone no longer paired. */
+    class HandshakeDropped : RemoteError("La TV a coupé la connexion pendant l'ouverture : son service de télécommande redémarre peut-être. Nouvel essai…")
     class Disconnected : RemoteError("Connexion interrompue.")
     class NotConnected : RemoteError("Télécommande non connectée.")
     class Unsupported(what: String) : RemoteError("$what n'est pas pris en charge par cette TV.")
@@ -38,7 +40,9 @@ fun Throwable.toRemoteError(commandPort: Boolean = false): RemoteError {
         this is NoRouteToHostException || "ehostunreach" in msg || "enetunreach" in msg || "network is unreachable" in msg -> RemoteError.Unreachable()
         this is UnknownHostException -> RemoteError.BadAddress()
         this is ConnectException -> RemoteError.Unreachable()
-        commandPort && (this is SSLException || this is EOFException || "reset" in msg || "broken pipe" in msg) -> RemoteError.NotPaired()
+        // An explicit TLS alert about our certificate = the TV does not know this phone (any more).
+        commandPort && this is SSLException && "alert" in msg && "internal" !in msg -> RemoteError.NotPaired()
+        commandPort && (this is SSLException || this is EOFException || "reset" in msg || "broken pipe" in msg) -> RemoteError.HandshakeDropped()
         this is SSLException -> RemoteError.Tls(message?.take(80))
         this is EOFException || this is SocketException -> RemoteError.Disconnected()
         else -> RemoteError.Other(message ?: javaClass.simpleName)

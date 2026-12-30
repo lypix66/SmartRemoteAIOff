@@ -179,5 +179,12 @@ class BluetoothTransport(private val manager: BluetoothHidManager, private val a
         if (skipped) throw RemoteError.Other("Certains caractères (accents…) ne peuvent pas être tapés en Bluetooth.")
     }
 
-    override fun close() = manager.unregister()
+    private var closed = false
+
+    /** Once per transport: a late second close would cut the link opened by the next transport. */
+    override fun close() {
+        if (closed) return
+        closed = true
+        manager.unregister()
+    }
 }

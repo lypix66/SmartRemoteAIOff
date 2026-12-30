@@ -7,7 +7,7 @@
 4. **Adresse IP** (utile en cas de problème) : *Paramètres → Réseau et Internet → nom du Wi-Fi*.
 
 ## Appairer
-1. Lance SmartRemote AI. L'écran **Mes télévisions** cherche les TV pendant environ 12 secondes.
+1. Lance SmartRemote AI. L'écran **Mes télévisions** cherche les TV pendant environ 15 secondes.
 2. La TCL apparaît avec son nom et son IP. Attends la mention **« Compatible · toucher pour appairer »**.
    - Si elle n'apparaît pas, touche **Adresse IP** et saisis l'IP de la TV.
 3. Touche la TV. Un **code de 6 caractères** (chiffres et lettres A à F) s'affiche sur l'écran de la TV.

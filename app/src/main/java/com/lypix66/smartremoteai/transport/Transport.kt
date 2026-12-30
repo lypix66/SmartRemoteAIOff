@@ -4,8 +4,10 @@ import com.lypix66.smartremoteai.core.RemoteError
 import com.lypix66.smartremoteai.protocol.KeyCode
 import com.lypix66.smartremoteai.protocol.RemoteProtocol
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 
 /** Remote-control protocols supported by the app. The Android TV one lives in ConnectionManager. */
 enum class Protocol(val label: String, val idPrefix: String) {
@@ -18,6 +20,9 @@ enum class Protocol(val label: String, val idPrefix: String) {
 
     /** Protocols that need a code shown on the TV before they can be used. */
     val needsPairing: Boolean get() = this == ANDROID_TV || this == FIRE_TV
+
+    /** Protocols whose TVs can prove who they are, and so be found again after a change of address. */
+    val hasIdentity: Boolean get() = this == ANDROID_TV || this == FIRE_TV || this == ROKU
 }
 
 /**
@@ -62,19 +67,37 @@ object LanHttp {
             s.soTimeout = timeoutMs
             val req = "$method $path HTTP/1.0\r\nHost: $host:$port\r\nUser-Agent: SmartRemoteAI\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             s.getOutputStream().apply { write(req.toByteArray()); flush() }
-            val buf = ByteArrayOutputStream()
-            val input = s.getInputStream()
-            val chunk = ByteArray(4096)
-            while (true) {
-                val n = input.read(chunk)
-                if (n < 0) break
-                buf.write(chunk, 0, n)
-                if (buf.size() > 512_000) break
-            }
-            val raw = buf.toString(Charsets.UTF_8.name())
+            val raw = readResponse(s.getInputStream())
             val code = raw.lineSequence().firstOrNull()?.split(' ')?.getOrNull(1)?.toIntOrNull() ?: 0
             return Response(code, raw.substringAfter("\r\n\r\n", ""))
         }
+    }
+
+    /**
+     * Reads one HTTP response. Stops at Content-Length: some TVs ignore "Connection: close" and keep the socket
+     * open, and waiting for the end of the stream then turned a perfectly good answer into a timeout.
+     */
+    internal fun readResponse(input: InputStream): String {
+        val buf = ByteArrayOutputStream()
+        val chunk = ByteArray(4096)
+        var expected = -1 // total size, known once the headers are complete
+        var headersDone = false
+        while (buf.size() <= 512_000) {
+            if (expected in 0..buf.size()) break
+            val n = try { input.read(chunk) } catch (e: SocketTimeoutException) { if (headersDone) break else throw e }
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+            if (!headersDone) {
+                val text = buf.toString(Charsets.ISO_8859_1.name()) // 1 char = 1 byte
+                val end = text.indexOf("\r\n\r\n")
+                if (end >= 0) {
+                    headersDone = true
+                    text.substring(0, end).lineSequence().firstOrNull { it.startsWith("Content-Length:", true) }
+                        ?.substringAfter(':')?.trim()?.toIntOrNull()?.let { expected = end + 4 + it }
+                }
+            }
+        }
+        return buf.toString(Charsets.UTF_8.name())
     }
 
     fun tag(xml: String, name: String): String? = Regex("<$name>(.*?)</$name>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1)?.trim()

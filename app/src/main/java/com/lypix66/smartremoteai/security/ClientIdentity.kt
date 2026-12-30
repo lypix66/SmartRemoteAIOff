@@ -21,7 +21,7 @@ import javax.security.auth.x500.X500Principal
  * The TV remembers this certificate after PIN pairing.
  */
 class ClientIdentity {
-    private val keyStore: KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+    private val keyStore: KeyStore by lazy { KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) } }
 
     @Synchronized
     private fun ensureKey() {

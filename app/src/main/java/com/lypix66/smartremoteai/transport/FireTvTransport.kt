@@ -1,5 +1,6 @@
 package com.lypix66.smartremoteai.transport
 
+import android.util.Log
 import com.lypix66.smartremoteai.core.RemoteError
 import com.lypix66.smartremoteai.core.toRemoteError
 import com.lypix66.smartremoteai.protocol.KeyCode
@@ -18,6 +19,7 @@ import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.Proxy
 import java.net.URL
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
@@ -54,7 +56,7 @@ object FireTvApi {
 
     /** Blocking HTTPS call. Throws IOException when the TV does not answer. */
     fun call(host: String, method: String, path: String, body: String? = null, token: String? = null, timeoutMs: Int = 2_500): Response {
-        val c = URL("https://$host:$PORT$path").openConnection() as HttpsURLConnection
+        val c = URL("https://$host:$PORT$path").openConnection(Proxy.NO_PROXY) as HttpsURLConnection
         try {
             c.sslSocketFactory = sslFactory
             c.hostnameVerifier = HostnameVerifier { _, _ -> true } // self-signed cert on a LAN IP
@@ -95,6 +97,10 @@ object FireTvApi {
     /** Any HTTP answer from the command API (even 403) means the TV is awake. */
     fun isAwake(host: String, timeoutMs: Int = 1_200): Boolean =
         runCatching { call(host, "GET", "/v1/FireTV/status", timeoutMs = timeoutMs); true }.getOrDefault(false)
+
+    /** True if this TV recognises our [token], i.e. it is the TV we paired with (possibly at a new address). */
+    fun acceptsToken(host: String, token: String): Boolean =
+        runCatching { call(host, "GET", "/v1/FireTV", token = token).code in 200..299 }.getOrDefault(false)
 
     /** Wakes the TV (Wake-on-LAN if the MAC is known, then DIAL) and polls until the API answers. */
     suspend fun wake(host: String, mac: String?, deadlineMs: Long = 12_000): Boolean = withContext(Dispatchers.IO) {
@@ -174,6 +180,7 @@ class FireTvTransport(private val host: String, private val token: String, priva
     private val lock = Mutex()
     private val keys = Channel<Int>(capacity = 2, onBufferOverflow = BufferOverflow.DROP_LATEST)
     private var lastScan = 0L
+    @Volatile private var switchedOff = false
 
     override suspend fun open(hint: (String) -> Unit) {
         if (!withContext(Dispatchers.IO) { FireTvApi.isAwake(host, 2_000) }) {
@@ -190,12 +197,18 @@ class FireTvTransport(private val host: String, private val token: String, priva
     }
 
     override suspend fun monitor() = coroutineScope {
-        launch { for (code in keys) press(code) }
+        launch {
+            for (code in keys) {
+                // One key this TV does not know must not bring the whole connection down.
+                try { press(code) } catch (e: RemoteError.Unsupported) { Log.w("FireTvTransport", "key $code: ${e.message}") }
+            }
+        }
         var failures = 0
         while (true) {
             delay(20_000)
             val awake = withContext(Dispatchers.IO) { FireTvApi.isAwake(host, 2_500) }
-            failures = if (awake) 0 else failures + 1
+            // Silence is normal after the user switched the TV off. Reconnecting would wake it up again.
+            failures = if (awake || switchedOff) 0 else failures + 1
             if (failures >= 3) throw RemoteError.Disconnected()
         }
     }
@@ -209,10 +222,14 @@ class FireTvTransport(private val host: String, private val token: String, priva
 
     private suspend fun press(code: Int) {
         // Power while the TV sleeps = switch it on: wake it, and do not send "power" (that would switch it off again).
-        if (code == KeyCode.POWER && !withContext(Dispatchers.IO) { FireTvApi.isAwake(host) }) {
-            FireTvApi.wake(host, mac)
-            return
-        }
+        if (code == KeyCode.POWER) {
+            if (!withContext(Dispatchers.IO) { FireTvApi.isAwake(host) }) {
+                switchedOff = false
+                FireTvApi.wake(host, mac)
+                return
+            }
+            switchedOff = !switchedOff
+        } else switchedOff = false
         when (code) {
             KeyCode.MEDIA_PLAY_PAUSE -> request("POST", "/v1/media?action=play")
             KeyCode.MEDIA_REWIND, KeyCode.MEDIA_FAST_FORWARD -> {

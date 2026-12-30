@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private val AndroidViewModel.container get() = getApplication<SmartRemoteApp>().container
@@ -32,7 +35,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val settings = container.settings.settings
     val hasDevices get() = container.devices.devices.value.isNotEmpty()
     fun completeOnboarding() = container.settings.update { it.copy(onboardingDone = true) }
-    fun onForeground() = container.connection.resume()
+    fun onForeground() { container.lan.refresh(); container.connection.resume() }
     fun onBackground() = container.connection.pause()
 }
 
@@ -42,13 +45,23 @@ class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    init { scan() }
+    init {
+        scan()
+        // The Wi-Fi came (back) after the search started: search again without waiting for the user.
+        viewModelScope.launch {
+            container.lan.wifi.map { it != null }.distinctUntilChanged().drop(1).collect { up ->
+                if (up) scan() else _message.value = RemoteError.NoWifi().message
+            }
+        }
+    }
 
     fun scan() {
         val net = container.diagnostics.phoneNetwork()
         _message.value = if (!net.onWifi) RemoteError.NoWifi().message else null
         container.discovery.scan()
     }
+
+    fun retry(tv: DiscoveredTv) = container.discovery.retry(tv.host)
 
     fun addManual(ip: String): Boolean {
         val ok = container.discovery.addManual(ip)
