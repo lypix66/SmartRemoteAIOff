@@ -102,6 +102,12 @@ def do_body():
     P = load("body_pos"); N = load("body_normal"); ao = load_ao("body", m)
     N = fill(N, N[..., 2] > .53, m); N[eye & m] = (.5, .5, 1)
     mpp = texel_size(P, m)
+    # aisselle : au repos la peau s'y touche, le relief et l'occlusion bakés y sont faux dès que le bras se lève
+    Q = P.copy(); Q[..., 0] = np.abs(Q[..., 0]); a_, b_ = np.array([.196, -.055, 1.325], np.float32), np.array([.196, .075, 1.285], np.float32)
+    t_ = np.clip(((Q - a_) @ (b_ - a_)) / ((b_ - a_) @ (b_ - a_)), 0, 1); pit = smoothstep(.062, .034, np.linalg.norm(Q - a_ - t_[..., None] * (b_ - a_), axis=-1)) * m
+    N += (np.array([.5, .5, 1], np.float32) - N) * pit[..., None]
+    flank = np.maximum(pit, smoothstep(.105, .135, Q[..., 0]) * smoothstep(1.02, 1.08, Q[..., 2]) * smoothstep(1.38, 1.32, Q[..., 2]) * (Q[..., 0] < .30))
+    ao = 1 - (1 - ao) * (1 - .60 * flank); ao = ao + (np.maximum(ao, .88) - ao) * pit
     nv = N * 2 - 1; cav = -((np.roll(nv[..., 0], -1, 1) - np.roll(nv[..., 0], 1, 1)) + (np.roll(nv[..., 1], -1, 0) - np.roll(nv[..., 1], 1, 0)))
     inn = m.copy()
     for d_ in ((0, 2), (0, -2), (2, 0), (-2, 0)): inn &= np.roll(m, d_, (0, 1))

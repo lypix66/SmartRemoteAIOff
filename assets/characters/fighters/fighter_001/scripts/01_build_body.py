@@ -37,7 +37,8 @@ print("BODY yeux", [e.round(4).tolist() for e in eye_c], "r", round(eye_r, 4))
 # --- densité par zone ----------------------------------------------------------------------------
 ctr = np.array([c1[list(f)].mean(0) for f in f0]); x, y, z = ctr.T; ax = np.abs(x)
 dense = (z > .975) & (z < 1.425) & (ax < .185)
-hidden = (z > np.where(ax < .085, .690, .715)) & (z < .985) & (ax < .24)
+# la cuisse monte loin sous le short : visible par l'ouverture de jambe sur un coup de pied ou de genou
+hidden = (z > np.where(ax < .085, .770, .800)) & (z < .998) & (ax < .24)
 start = np.cumsum([0] + [len(f) for f in f0])
 uc = np.array([uv1[4 * start[i]:4 * start[i + 1]].mean(0) for i in range(len(f0))])
 bag = (uc[:, 0] > .765) & (uc[:, 0] < .955) & (uc[:, 1] % 2 > .085) & (uc[:, 1] % 2 < .295)   # îlot UV « intérieur d'orbite »

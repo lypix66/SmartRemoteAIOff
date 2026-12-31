@@ -1,24 +1,24 @@
 {
  "Body": {
-  "vertices": 10934,
-  "faces": 11444,
-  "triangles": 21650,
+  "vertices": 10982,
+  "faces": 11496,
+  "triangles": 21754,
   "quads_pct": 89.2,
   "nonmanifold_edges": 0,
-  "open_edges": 212,
+  "open_edges": 204,
   "loose_vertices": 0,
   "degenerate_faces": 0,
   "flipped_neighbours": 0,
   "uv_min": [
-   0.0041,
-   0.0044
+   0.0042,
+   0.004
   ],
   "uv_max": [
-   0.9947,
-   0.9919
+   0.9895,
+   0.9923
   ],
   "uv_overlap_pct": 0.0,
-  "uv_fill_pct": 64.5,
+  "uv_fill_pct": 66.2,
   "materials": [
    "M_Fighter001_Body"
   ]
@@ -47,7 +47,7 @@
    "M_Fighter001_Shorts"
   ]
  },
- "total_triangles": 23410,
+ "total_triangles": 23514,
  "size_m": [
   0.956,
   0.323,
@@ -55,7 +55,7 @@
  ],
  "feet_z": -0.0,
  "shorts_penetration": {
-  "points_testes": 357,
+  "points_testes": 457,
   "points_qui_depassent": 0,
   "exemples": []
  }

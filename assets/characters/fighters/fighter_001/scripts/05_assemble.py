@@ -24,7 +24,8 @@ c -= normals(body.data) * ins[:, None]
 tree = BVHTree.FromPolygons([v.co for v in shorts.data.vertices], [tuple(p.vertices) for p in shorts.data.polygons])
 for i in np.where((z > .672) & (z < 1.012) & (ax < .235))[0]:
     h, nn, _, _ = tree.find_nearest(Vector(c[i])); d = (Vector(c[i]) - h).dot(nn)
-    if d > -.003: c[i] -= np.array(nn) * (d + .003)
+    mg = .003 + .004 * smoothstep(.680, .720, c[i, 2]) * (c[i, 2] < .85)          # marge accrue là où le tissu travaille
+    if d > -mg: c[i] -= np.array(nn) * (d + mg)
 set_verts(body.data, c)
 
 

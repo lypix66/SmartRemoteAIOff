@@ -1,0 +1,613 @@
+{
+ "repos": {
+  "Body": {
+   "etirement_p99": 1.0,
+   "etirement_max": 1.0,
+   "compression_p1": 1.0,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.0,
+    -0.1,
+    1.55
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.0,
+   "etirement_max": 1.0,
+   "compression_p1": 1.0,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    -0.11,
+    -0.11,
+    1.01
+   ]
+  },
+  "volume_pct": 100.0,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "garde": {
+  "Body": {
+   "etirement_p99": 1.33,
+   "etirement_max": 2.24,
+   "compression_p1": 0.67,
+   "triangles_retournes": 34,
+   "triangles_ecrases": 2,
+   "ou_repos": [
+    [
+     -0.35,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.35,
+     -0.04,
+     1.17
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.17
+    ]
+   ],
+   "max_ou": [
+    -0.19,
+    -0.02,
+    1.27
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.51,
+   "etirement_max": 2.49,
+   "compression_p1": 0.69,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.0,
+    0.02,
+    0.8
+   ]
+  },
+  "volume_pct": 96.8,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "direct": {
+  "Body": {
+   "etirement_p99": 1.44,
+   "etirement_max": 3.55,
+   "compression_p1": 0.62,
+   "triangles_retournes": 25,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     -0.2,
+     -0.05,
+     1.34
+    ],
+    [
+     -0.17,
+     -0.08,
+     1.28
+    ],
+    [
+     -0.18,
+     -0.02,
+     1.29
+    ],
+    [
+     -0.18,
+     -0.03,
+     1.28
+    ]
+   ],
+   "max_ou": [
+    -0.19,
+    -0.02,
+    1.27
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.36,
+   "etirement_max": 1.65,
+   "compression_p1": 0.61,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.09,
+    0.1,
+    0.97
+   ]
+  },
+  "volume_pct": 95.6,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "crochet": {
+  "Body": {
+   "etirement_p99": 1.41,
+   "etirement_max": 3.04,
+   "compression_p1": 0.67,
+   "triangles_retournes": 21,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     -0.35,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.35,
+     -0.04,
+     1.17
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.17
+    ]
+   ],
+   "max_ou": [
+    0.19,
+    0.0,
+    1.31
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.66,
+   "etirement_max": 3.03,
+   "compression_p1": 0.65,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.0,
+    0.02,
+    0.8
+   ]
+  },
+  "volume_pct": 97.3,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "high_kick": {
+  "Body": {
+   "etirement_p99": 1.34,
+   "etirement_max": 2.08,
+   "compression_p1": 0.69,
+   "triangles_retournes": 22,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     -0.35,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.35,
+     -0.04,
+     1.17
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.17
+    ]
+   ],
+   "max_ou": [
+    0.03,
+    -0.01,
+    0.69
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 2.45,
+   "etirement_max": 5.27,
+   "compression_p1": 0.48,
+   "triangles_retournes": 8,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     0.17,
+     -0.07,
+     0.95
+    ],
+    [
+     0.18,
+     -0.06,
+     0.94
+    ],
+    [
+     0.18,
+     -0.05,
+     0.95
+    ],
+    [
+     0.18,
+     -0.03,
+     0.94
+    ]
+   ],
+   "max_ou": [
+    -0.0,
+    0.03,
+    0.8
+   ]
+  },
+  "volume_pct": 99.0,
+  "peau_hors_short": {
+   "points": 2,
+   "sur": 274,
+   "max_mm": 6.0
+  }
+ },
+ "genou": {
+  "Body": {
+   "etirement_p99": 1.54,
+   "etirement_max": 3.48,
+   "compression_p1": 0.65,
+   "triangles_retournes": 56,
+   "triangles_ecrases": 2,
+   "ou_repos": [
+    [
+     -0.22,
+     -0.07,
+     1.36
+    ],
+    [
+     -0.22,
+     -0.07,
+     1.37
+    ],
+    [
+     -0.24,
+     -0.06,
+     1.41
+    ],
+    [
+     -0.24,
+     -0.06,
+     1.42
+    ]
+   ],
+   "max_ou": [
+    -0.19,
+    -0.02,
+    1.27
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 2.09,
+   "etirement_max": 3.55,
+   "compression_p1": 0.46,
+   "triangles_retournes": 47,
+   "triangles_ecrases": 0,
+   "ou_repos": [
+    [
+     -0.15,
+     -0.09,
+     0.96
+    ],
+    [
+     -0.13,
+     -0.1,
+     0.96
+    ],
+    [
+     -0.12,
+     -0.1,
+     0.97
+    ],
+    [
+     -0.11,
+     -0.11,
+     0.96
+    ]
+   ],
+   "max_ou": [
+    -0.0,
+    0.03,
+    0.8
+   ]
+  },
+  "volume_pct": 94.3,
+  "peau_hors_short": {
+   "points": 2,
+   "sur": 274,
+   "max_mm": 8.3
+  }
+ },
+ "accroupi": {
+  "Body": {
+   "etirement_p99": 1.48,
+   "etirement_max": 3.16,
+   "compression_p1": 0.6,
+   "triangles_retournes": 57,
+   "triangles_ecrases": 4,
+   "ou_repos": [
+    [
+     -0.35,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.35,
+     -0.04,
+     1.17
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.18
+    ],
+    [
+     -0.34,
+     -0.04,
+     1.17
+    ]
+   ],
+   "max_ou": [
+    -0.19,
+    -0.02,
+    1.27
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 2.17,
+   "etirement_max": 3.34,
+   "compression_p1": 0.32,
+   "triangles_retournes": 74,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     0.15,
+     -0.09,
+     0.96
+    ],
+    [
+     0.16,
+     -0.08,
+     0.96
+    ],
+    [
+     -0.15,
+     -0.09,
+     0.96
+    ],
+    [
+     -0.13,
+     -0.1,
+     0.96
+    ]
+   ],
+   "max_ou": [
+    -0.0,
+    0.03,
+    0.8
+   ]
+  },
+  "volume_pct": 92.7,
+  "peau_hors_short": {
+   "points": 9,
+   "sur": 274,
+   "max_mm": 7.1
+  }
+ },
+ "bras_leves": {
+  "Body": {
+   "etirement_p99": 1.83,
+   "etirement_max": 6.05,
+   "compression_p1": 0.57,
+   "triangles_retournes": 3,
+   "triangles_ecrases": 0,
+   "ou_repos": [
+    [
+     -0.18,
+     -0.02,
+     1.29
+    ],
+    [
+     0.17,
+     -0.07,
+     1.28
+    ],
+    [
+     0.18,
+     -0.02,
+     1.29
+    ]
+   ],
+   "max_ou": [
+    0.2,
+    0.06,
+    1.3
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.04,
+   "etirement_max": 1.06,
+   "compression_p1": 0.99,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.02,
+    -0.15,
+    1.01
+   ]
+  },
+  "volume_pct": 102.5,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "corps_plie": {
+  "Body": {
+   "etirement_p99": 1.38,
+   "etirement_max": 2.92,
+   "compression_p1": 0.56,
+   "triangles_retournes": 29,
+   "triangles_ecrases": 2,
+   "ou_repos": [
+    [
+     -0.22,
+     -0.07,
+     1.36
+    ],
+    [
+     -0.22,
+     -0.07,
+     1.37
+    ],
+    [
+     -0.22,
+     -0.08,
+     1.38
+    ],
+    [
+     -0.22,
+     -0.08,
+     1.4
+    ]
+   ],
+   "max_ou": [
+    0.21,
+    0.08,
+    1.32
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.44,
+   "etirement_max": 1.71,
+   "compression_p1": 0.56,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.09,
+    0.1,
+    0.97
+   ]
+  },
+  "volume_pct": 92.7,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "torsion": {
+  "Body": {
+   "etirement_p99": 1.27,
+   "etirement_max": 2.45,
+   "compression_p1": 0.86,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.17,
+    -0.08,
+    1.29
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.07,
+   "etirement_max": 1.17,
+   "compression_p1": 0.97,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.02,
+    -0.13,
+    0.95
+   ]
+  },
+  "volume_pct": 99.8,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ },
+ "tete_percutee": {
+  "Body": {
+   "etirement_p99": 1.37,
+   "etirement_max": 2.8,
+   "compression_p1": 0.76,
+   "triangles_retournes": 15,
+   "triangles_ecrases": 1,
+   "ou_repos": [
+    [
+     0.35,
+     -0.04,
+     1.18
+    ],
+    [
+     0.35,
+     -0.04,
+     1.17
+    ],
+    [
+     0.34,
+     -0.04,
+     1.18
+    ],
+    [
+     0.34,
+     -0.05,
+     1.17
+    ]
+   ],
+   "max_ou": [
+    0.0,
+    -0.1,
+    1.55
+   ]
+  },
+  "Shorts": {
+   "etirement_p99": 1.26,
+   "etirement_max": 1.45,
+   "compression_p1": 0.64,
+   "triangles_retournes": 0,
+   "triangles_ecrases": 0,
+   "max_ou": [
+    0.09,
+    0.1,
+    0.97
+   ]
+  },
+  "volume_pct": 99.6,
+  "peau_hors_short": {
+   "points": 0,
+   "sur": 274,
+   "max_mm": 0
+  }
+ }
+}
