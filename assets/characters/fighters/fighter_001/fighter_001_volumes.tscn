@@ -1,0 +1,674 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/characters/fighters/fighter_001/fighter_001_volumes.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Head_1"]
+radius = 0.09203
+height = 0.2142
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Head_2"]
+radius = 0.08717
+height = 0.18154
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Neck_1"]
+radius = 0.07679
+height = 0.18356
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Torso_1"]
+radius = 0.14009
+height = 0.39342
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Torso_2"]
+radius = 0.13953
+height = 0.40948
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Torso_3"]
+radius = 0.09502
+height = 0.27214
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Abdomen_1"]
+radius = 0.12554
+height = 0.34176
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Pelvis_1"]
+radius = 0.11021
+height = 0.35158
+
+[sub_resource type="CapsuleShape3D" id="Hurt_Pelvis_2"]
+radius = 0.1021
+height = 0.38968
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftShoulder_1"]
+radius = 0.09373
+height = 0.19546
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightShoulder_1"]
+radius = 0.09373
+height = 0.19546
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftUpperArm_1"]
+radius = 0.06284
+height = 0.22736
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightUpperArm_1"]
+radius = 0.06284
+height = 0.22736
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftForearm_1"]
+radius = 0.04922
+height = 0.2472
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightForearm_1"]
+radius = 0.04922
+height = 0.2472
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftHand_1"]
+radius = 0.03753
+height = 0.15488
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightHand_1"]
+radius = 0.03753
+height = 0.15488
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftKnee_1"]
+radius = 0.06651
+height = 0.15698
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightKnee_1"]
+radius = 0.06651
+height = 0.15698
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftThigh_1"]
+radius = 0.09747
+height = 0.35028
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightThigh_1"]
+radius = 0.09747
+height = 0.35028
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftShin_1"]
+radius = 0.05967
+height = 0.4074
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightShin_1"]
+radius = 0.05967
+height = 0.4074
+
+[sub_resource type="CapsuleShape3D" id="Hurt_LeftFoot_1"]
+radius = 0.04221
+height = 0.25506
+
+[sub_resource type="CapsuleShape3D" id="Hurt_RightFoot_1"]
+radius = 0.04221
+height = 0.25506
+
+[sub_resource type="CapsuleShape3D" id="Hit_LeftFist_1"]
+radius = 0.04826
+height = 0.17964
+
+[sub_resource type="CapsuleShape3D" id="Hit_RightFist_1"]
+radius = 0.04826
+height = 0.17964
+
+[sub_resource type="CapsuleShape3D" id="Hit_LeftElbow_1"]
+radius = 0.06641
+height = 0.14988
+
+[sub_resource type="CapsuleShape3D" id="Hit_RightElbow_1"]
+radius = 0.06641
+height = 0.14988
+
+[sub_resource type="CapsuleShape3D" id="Hit_LeftKnee_1"]
+radius = 0.07909
+height = 0.16732
+
+[sub_resource type="CapsuleShape3D" id="Hit_RightKnee_1"]
+radius = 0.07909
+height = 0.16732
+
+[sub_resource type="CapsuleShape3D" id="Hit_LeftShin_1"]
+radius = 0.07206
+height = 0.4295
+
+[sub_resource type="CapsuleShape3D" id="Hit_RightShin_1"]
+radius = 0.07206
+height = 0.4295
+
+[sub_resource type="CapsuleShape3D" id="Hit_LeftFoot_1"]
+radius = 0.05496
+height = 0.27268
+
+[sub_resource type="CapsuleShape3D" id="Hit_RightFoot_1"]
+radius = 0.05496
+height = 0.27268
+
+[node name="Volumes" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Head" type="BoneAttachment3D" parent="."]
+bone_name = "Head"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_Head" type="Area3D" parent="Head" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Head"
+metadata/side = &""
+
+[node name="Shape1" type="CollisionShape3D" parent="Head/Hurt_Head"]
+transform = Transform3D(0, 0, 1, 0.999985, 0.00551, 0, -0.00551, 0.999985, 0, 0, 0.11695, 0.02129)
+shape = SubResource("Hurt_Head_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Shape2" type="CollisionShape3D" parent="Head/Hurt_Head"]
+transform = Transform3D(1, 0, 0, 0, 0.972728, -0.231949, 0, 0.231949, 0.972728, 0, 0.04203, 0.06447)
+shape = SubResource("Hurt_Head_2")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Neck" type="BoneAttachment3D" parent="."]
+bone_name = "Neck"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_Neck" type="Area3D" parent="Neck" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Neck"
+metadata/side = &""
+
+[node name="Shape1" type="CollisionShape3D" parent="Neck/Hurt_Neck"]
+transform = Transform3D(1, 0, 0, 0, 0.948819, -0.31582, 0, 0.31582, 0.948819, 0, 0.05461, 0.02237)
+shape = SubResource("Hurt_Neck_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="UpperChest" type="BoneAttachment3D" parent="."]
+bone_name = "UpperChest"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_Torso" type="Area3D" parent="UpperChest" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Torso"
+metadata/side = &""
+
+[node name="Shape1" type="CollisionShape3D" parent="UpperChest/Hurt_Torso"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.08506, 0.03187)
+shape = SubResource("Hurt_Torso_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Shape2" type="CollisionShape3D" parent="UpperChest/Hurt_Torso"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.00103, 0.0448)
+shape = SubResource("Hurt_Torso_2")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Shape3" type="CollisionShape3D" parent="UpperChest/Hurt_Torso"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.16619, 0.01763)
+shape = SubResource("Hurt_Torso_3")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Spine" type="BoneAttachment3D" parent="."]
+bone_name = "Spine"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_Abdomen" type="Area3D" parent="Spine" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Abdomen"
+metadata/side = &""
+
+[node name="Shape1" type="CollisionShape3D" parent="Spine/Hurt_Abdomen"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.04919, 0.04079)
+shape = SubResource("Hurt_Abdomen_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hips" type="BoneAttachment3D" parent="."]
+bone_name = "Hips"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_Pelvis" type="Area3D" parent="Hips" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Pelvis"
+metadata/side = &""
+
+[node name="Shape1" type="CollisionShape3D" parent="Hips/Hurt_Pelvis"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.00397, 0.01696)
+shape = SubResource("Hurt_Pelvis_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Shape2" type="CollisionShape3D" parent="Hips/Hurt_Pelvis"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.02665, 0.01709)
+shape = SubResource("Hurt_Pelvis_2")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="LeftShoulder" type="BoneAttachment3D" parent="."]
+bone_name = "LeftShoulder"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftShoulder" type="Area3D" parent="LeftShoulder" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Shoulder"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftShoulder/Hurt_LeftShoulder"]
+transform = Transform3D(0.983752, -0.17927, -0.009749, 0.179535, 0.9823, 0.053418, 0, -0.0543, 0.998525, 0.00435, 0.1678, -0.00783)
+shape = SubResource("Hurt_LeftShoulder_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="RightShoulder" type="BoneAttachment3D" parent="."]
+bone_name = "RightShoulder"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightShoulder" type="Area3D" parent="RightShoulder" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Shoulder"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightShoulder/Hurt_RightShoulder"]
+transform = Transform3D(0.983752, 0.17927, 0.009749, -0.179535, 0.9823, 0.053418, 0, -0.0543, 0.998525, -0.00435, 0.1678, -0.00783)
+shape = SubResource("Hurt_RightShoulder_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="LeftUpperArm" type="BoneAttachment3D" parent="."]
+bone_name = "LeftUpperArm"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftUpperArm" type="Area3D" parent="LeftUpperArm" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"UpperArm"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftUpperArm/Hurt_LeftUpperArm"]
+transform = Transform3D(0.994608, -0.10296, 0.012421, 0.103706, 0.987448, -0.119124, 0, 0.11977, 0.992802, 0.00043, 0.16724, -0.00109)
+shape = SubResource("Hurt_LeftUpperArm_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="RightUpperArm" type="BoneAttachment3D" parent="."]
+bone_name = "RightUpperArm"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightUpperArm" type="Area3D" parent="RightUpperArm" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"UpperArm"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightUpperArm/Hurt_RightUpperArm"]
+transform = Transform3D(0.994608, 0.10296, -0.012421, -0.103706, 0.987448, -0.119124, 0, 0.11977, 0.992802, -0.00043, 0.16724, -0.00109)
+shape = SubResource("Hurt_RightUpperArm_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="LeftLowerArm" type="BoneAttachment3D" parent="."]
+bone_name = "LeftLowerArm"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftForearm" type="Area3D" parent="LeftLowerArm" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Forearm"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerArm/Hurt_LeftForearm"]
+transform = Transform3D(0.999989, 0.0047, 0.000159, -0.004703, 0.99942, 0.03373, 0, -0.03373, 0.999431, -0.00089, 0.11022, -0.00366)
+shape = SubResource("Hurt_LeftForearm_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_LeftElbow" type="Area3D" parent="LeftLowerArm" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Elbow"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerArm/Hit_LeftElbow"]
+transform = Transform3D(0.9898, -0.140129, 0.025673, 0.142462, 0.973596, -0.178371, 0, 0.180209, 0.983628, -0.00116, 0.04075, -0.00181)
+shape = SubResource("Hit_LeftElbow_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="RightLowerArm" type="BoneAttachment3D" parent="."]
+bone_name = "RightLowerArm"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightForearm" type="Area3D" parent="RightLowerArm" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Forearm"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerArm/Hurt_RightForearm"]
+transform = Transform3D(0.999989, -0.0047, -0.000159, 0.004703, 0.99942, 0.03373, 0, -0.03373, 0.999431, 0.00089, 0.11022, -0.00366)
+shape = SubResource("Hurt_RightForearm_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_RightElbow" type="Area3D" parent="RightLowerArm" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Elbow"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerArm/Hit_RightElbow"]
+transform = Transform3D(0.9898, 0.140129, -0.025673, -0.142462, 0.973596, -0.178371, 0, 0.180209, 0.983628, 0.00116, 0.04075, -0.00181)
+shape = SubResource("Hit_RightElbow_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="LeftHand" type="BoneAttachment3D" parent="."]
+bone_name = "LeftHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftHand" type="Area3D" parent="LeftHand" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Hand"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftHand/Hurt_LeftHand"]
+transform = Transform3D(0.988399, -0.14787, 0.034679, 0.151882, 0.962289, -0.225681, 0, 0.22833, 0.973584, 0.00547, 0.06854, 0.01811)
+shape = SubResource("Hurt_LeftHand_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_LeftFist" type="Area3D" parent="LeftHand" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Fist"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftHand/Hit_LeftFist"]
+transform = Transform3D(0.99776, 0.06407, -0.01925, -0.066899, 0.955563, -0.287096, 0, 0.287741, 0.957708, 0.0062, 0.06621, 0.01934)
+shape = SubResource("Hit_LeftFist_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="RightHand" type="BoneAttachment3D" parent="."]
+bone_name = "RightHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightHand" type="Area3D" parent="RightHand" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Hand"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightHand/Hurt_RightHand"]
+transform = Transform3D(0.988399, 0.14787, -0.034679, -0.151882, 0.962289, -0.225681, 0, 0.22833, 0.973584, -0.00547, 0.06854, 0.01811)
+shape = SubResource("Hurt_RightHand_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_RightFist" type="Area3D" parent="RightHand" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Fist"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightHand/Hit_RightFist"]
+transform = Transform3D(0.99776, -0.06407, 0.01925, 0.066899, 0.955563, -0.287096, 0, 0.287741, 0.957708, -0.0062, 0.06621, 0.01934)
+shape = SubResource("Hit_RightFist_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="LeftLowerLeg" type="BoneAttachment3D" parent="."]
+bone_name = "LeftLowerLeg"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftKnee" type="Area3D" parent="LeftLowerLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Knee"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerLeg/Hurt_LeftKnee"]
+transform = Transform3D(0.963945, 0.24956, -0.092353, -0.2661, 0.90403, -0.334547, 0, 0.34706, 0.937843, -0.00016, -0.00381, -0.0016)
+shape = SubResource("Hurt_LeftKnee_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hurt_LeftShin" type="Area3D" parent="LeftLowerLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Shin"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerLeg/Hurt_LeftShin"]
+transform = Transform3D(0.998462, -0.05543, 0.001142, 0.055442, 0.99825, -0.020568, 0, 0.0206, 0.999788, 0.01056, 0.23911, 0.02438)
+shape = SubResource("Hurt_LeftShin_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_LeftKnee" type="Area3D" parent="LeftLowerLeg" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Knee"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerLeg/Hit_LeftKnee"]
+transform = Transform3D(0.930352, 0.32206, -0.175278, -0.366667, 0.817169, -0.444736, 0, 0.478029, 0.878344, 0.00117, -0.00043, 0.00749)
+shape = SubResource("Hit_LeftKnee_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="Hit_LeftShin" type="Area3D" parent="LeftLowerLeg" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Shin"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftLowerLeg/Hit_LeftShin"]
+transform = Transform3D(0.999531, -0.03062, 0.000462, 0.030623, 0.999417, -0.015093, 0, 0.0151, 0.999886, 0.01069, 0.23683, 0.02236)
+shape = SubResource("Hit_LeftShin_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="RightLowerLeg" type="BoneAttachment3D" parent="."]
+bone_name = "RightLowerLeg"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightKnee" type="Area3D" parent="RightLowerLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Knee"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerLeg/Hurt_RightKnee"]
+transform = Transform3D(0.963945, -0.24956, 0.092353, 0.2661, 0.90403, -0.334547, 0, 0.34706, 0.937843, 0.00016, -0.00381, -0.0016)
+shape = SubResource("Hurt_RightKnee_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hurt_RightShin" type="Area3D" parent="RightLowerLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Shin"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerLeg/Hurt_RightShin"]
+transform = Transform3D(0.998462, 0.05543, -0.001142, -0.055442, 0.99825, -0.020568, 0, 0.0206, 0.999788, -0.01056, 0.23911, 0.02438)
+shape = SubResource("Hurt_RightShin_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_RightKnee" type="Area3D" parent="RightLowerLeg" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Knee"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerLeg/Hit_RightKnee"]
+transform = Transform3D(0.930352, -0.32206, 0.175278, 0.366667, 0.817169, -0.444736, 0, 0.478029, 0.878344, -0.00117, -0.00043, 0.00749)
+shape = SubResource("Hit_RightKnee_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="Hit_RightShin" type="Area3D" parent="RightLowerLeg" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Shin"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightLowerLeg/Hit_RightShin"]
+transform = Transform3D(0.999531, 0.03062, -0.000462, -0.030623, 0.999417, -0.015093, 0, 0.0151, 0.999886, -0.01069, 0.23683, 0.02236)
+shape = SubResource("Hit_RightShin_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="LeftUpperLeg" type="BoneAttachment3D" parent="."]
+bone_name = "LeftUpperLeg"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftThigh" type="Area3D" parent="LeftUpperLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Thigh"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftUpperLeg/Hurt_LeftThigh"]
+transform = Transform3D(0.988213, 0.152469, 0.013721, -0.153085, 0.984236, 0.088573, 0, -0.08963, 0.995975, -0.00705, 0.22702, 0.02145)
+shape = SubResource("Hurt_LeftThigh_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="RightUpperLeg" type="BoneAttachment3D" parent="."]
+bone_name = "RightUpperLeg"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightThigh" type="Area3D" parent="RightUpperLeg" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Thigh"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightUpperLeg/Hurt_RightThigh"]
+transform = Transform3D(0.988213, -0.152469, -0.013721, 0.153085, 0.984236, 0.088573, 0, -0.08963, 0.995975, 0.00705, 0.22702, 0.02145)
+shape = SubResource("Hurt_RightThigh_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="LeftFoot" type="BoneAttachment3D" parent="."]
+bone_name = "LeftFoot"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_LeftFoot" type="Area3D" parent="LeftFoot" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Foot"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftFoot/Hurt_LeftFoot"]
+transform = Transform3D(0.998704, 0.04961, -0.011385, -0.0509, 0.973399, -0.22339, 0, 0.22368, 0.974663, -0.00296, 0.07817, -0.01899)
+shape = SubResource("Hurt_LeftFoot_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_LeftFoot" type="Area3D" parent="LeftFoot" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Foot"
+metadata/side = &"Left"
+
+[node name="Shape1" type="CollisionShape3D" parent="LeftFoot/Hit_LeftFoot"]
+transform = Transform3D(0.996286, 0.08308, -0.022632, -0.086107, 0.961259, -0.261853, 0, 0.26283, 0.964842, -0.00317, 0.07739, -0.01867)
+shape = SubResource("Hit_LeftFoot_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)
+
+[node name="RightFoot" type="BoneAttachment3D" parent="."]
+bone_name = "RightFoot"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Hurt_RightFoot" type="Area3D" parent="RightFoot" groups=["hurtbox"]]
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+monitorable = true
+metadata/zone = &"Foot"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightFoot/Hurt_RightFoot"]
+transform = Transform3D(0.998704, -0.04961, 0.011385, 0.0509, 0.973399, -0.22339, 0, 0.22368, 0.974663, 0.00296, 0.07817, -0.01899)
+shape = SubResource("Hurt_RightFoot_1")
+debug_color = Color(0.1, 0.8, 0.35, 0.35)
+
+[node name="Hit_RightFoot" type="Area3D" parent="RightFoot" groups=["hitbox"]]
+collision_layer = 1024
+collision_mask = 512
+monitoring = false
+monitorable = false
+metadata/zone = &"Foot"
+metadata/side = &"Right"
+
+[node name="Shape1" type="CollisionShape3D" parent="RightFoot/Hit_RightFoot"]
+transform = Transform3D(0.996286, -0.08308, 0.022632, 0.086107, 0.961259, -0.261853, 0, 0.26283, 0.964842, 0.00317, 0.07739, -0.01867)
+shape = SubResource("Hit_RightFoot_1")
+disabled = true
+debug_color = Color(0.95, 0.15, 0.1, 0.45)

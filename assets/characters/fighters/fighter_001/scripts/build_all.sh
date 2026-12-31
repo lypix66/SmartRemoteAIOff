@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reconstruit fighter_001 (étapes B et C) de zéro. Environ 3 min sur 4 coeurs, sans GPU.
+# Reconstruit fighter_001 (étapes B, C et D) de zéro. Environ 3 min sur 4 coeurs, sans GPU.
 #   BLENDER=/chemin/blender ./build_all.sh <dossier_travail>
 # Blender 4.5 LTS requis. La base anatomique CC0 (50 Mo) est téléchargée si absente.
 set -euo pipefail
@@ -11,7 +11,7 @@ if [ ! -f "$SRC" ]; then
   curl -fL -o "$W/base.zip" https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip
   echo "$SHA  $W/base.zip" | sha256sum -c -; unzip -qo "$W/base.zip" -d "$W"
 fi
-b() { "$BLENDER" -b "$@" 2>&1 | { grep -E '^(BODY|SHORTS|NIP|BAKE|TEX|ASM|CHECK|SCULPT|RIG|POSE)|Error|Traceback|line [0-9]+' || true; }; [ "${PIPESTATUS[0]}" = 0 ]; }
+b() { "$BLENDER" -b "$@" 2>&1 | { grep -E '^(BODY|SHORTS|NIP|BAKE|TEX|ASM|CHECK|SCULPT|RIG|POSE|VOL|COUV)|Error|Traceback|line [0-9]+' || true; }; [ "${PIPESTATUS[0]}" = 0 ]; }
 P=(--python-exit-code 1 -P)
 if [ "$STEP" != textures ]; then
   b "${P[@]}" "$HERE/01_build_body.py" -- "$SRC" "$W"
@@ -25,4 +25,5 @@ if [ "$STEP" != geometry ]; then
   b "$ROOT/source/fighter_001.blend" "${P[@]}" "$HERE/06_check_geometry.py" -- "$W/fighter_001_static.glb" "$W/check.json"
   b "$ROOT/source/fighter_001.blend" "${P[@]}" "$HERE/08_rig.py"
   b "$ROOT/source/fighter_001.blend" "${P[@]}" "$HERE/09_pose_check.py" -- "$W/poses.json"
+  b "$ROOT/source/fighter_001.blend" "${P[@]}" "$HERE/12_volumes.py"
 fi

@@ -6,12 +6,12 @@ Rapport **intermédiaire**. Rien n'est noté « fait » sans avoir été vérifi
 |---|---|
 | A. Environnement | ✅ vérifiée |
 | B. Géométrie, matériaux, textures | ✅ vérifiée et validée |
-| C. Squelette et skin weights | ✅ vérifiée sur 10 poses, **en attente de validation visuelle** |
-| D. Hitboxes / hurtboxes | ⛔ pas commencée |
+| C. Squelette et skin weights | ✅ vérifiée sur 10 poses et validée |
+| D. Hitboxes / hurtboxes | ✅ vérifiée sur les deux moteurs physiques, **en attente de validation** |
 | E. Déformations | ⛔ pas commencée (la densité du torse est prévue pour) |
 | F. Export GLB final | ⛔ pas commencée (seul un GLB statique de test a été contrôlé) |
 
-Images : `docs/etape_b_corps.jpg`, `docs/etape_b_visage.jpg` (rendus Blender), `docs/etape_b_godot_4_8.jpg` et `docs/etape_c_poses_godot_4_8.jpg` (Godot 4.8, renderer Mobile), `docs/etape_c_squelette.jpg`, `docs/etape_c_details.jpg`.
+Images : `docs/etape_b_corps.jpg`, `docs/etape_b_visage.jpg` (rendus Blender), `docs/etape_b_godot_4_8.jpg` et `docs/etape_c_poses_godot_4_8.jpg` (Godot 4.8, renderer Mobile), `docs/etape_c_squelette.jpg`, `docs/etape_c_details.jpg`, `docs/etape_d_volumes_godot_4_8.jpg`.
 
 ## Étape A : capacités vérifiées
 
@@ -101,9 +101,69 @@ Chaque sommet déformé par Godot a été comparé à sa position dans Blender, 
 - Cuisses prolongées sous le short (+104 triangles) : on voyait la coupe par l'ouverture sur un coup de genou.
 - Relief et ombres neutralisés dans l'aisselle : capturés bras baissés, ils formaient une fausse déchirure bras levés.
 
+## Étape D : hitboxes et hurtboxes
+
+**21 hurtboxes** (reçoivent) et **10 hitboxes** (frappent), 35 capsules au total. « … » = `Left` ou `Right`.
+
+| Hurtbox | Nom | Nombre | Capsules chacune | Os |
+|---|---|---|---|---|
+| Tête | `Hurt_Head` | 1 | 2 | `Head` |
+| Cou | `Hurt_Neck` | 1 | 1 | `Neck` |
+| Torse | `Hurt_Torso` | 1 | 3 | `UpperChest` |
+| Abdomen | `Hurt_Abdomen` | 1 | 1 | `Spine` |
+| Bassin | `Hurt_Pelvis` | 1 | 2 | `Hips` |
+| Épaule | `Hurt_…Shoulder` | 2 | 1 | `…Shoulder` |
+| Bras | `Hurt_…UpperArm` | 2 | 1 | `…UpperArm` |
+| Avant-bras | `Hurt_…Forearm` | 2 | 1 | `…LowerArm` |
+| Main | `Hurt_…Hand` | 2 | 1 | `…Hand` |
+| Genou | `Hurt_…Knee` | 2 | 1 | `…LowerLeg` |
+| Cuisse | `Hurt_…Thigh` | 2 | 1 | `…UpperLeg` |
+| Tibia | `Hurt_…Shin` | 2 | 1 | `…LowerLeg` |
+| Pied | `Hurt_…Foot` | 2 | 1 | `…Foot` |
+
+| Hitbox | Nom | Nombre | Capsules chacune | Os |
+|---|---|---|---|---|
+| Poing | `Hit_…Fist` | 2 | 1 | `…Hand` |
+| Coude et haut de l'avant-bras | `Hit_…Elbow` | 2 | 1 | `…LowerArm` |
+| Genou | `Hit_…Knee` | 2 | 1 | `…LowerLeg` |
+| Tibia | `Hit_…Shin` | 2 | 1 | `…LowerLeg` |
+| Pied | `Hit_…Foot` | 2 | 1 | `…Foot` |
+
+Les capsules sont calculées, pas placées à l'œil : ajustées à la peau sur la pose de repos et les 10 poses de combat à la fois, et rattachées à l'os qui donne la plus petite erreur. Les hitboxes ont 12 mm de marge.
+
+### Utilisation dans Godot
+1. Placer `fighter_001_volumes.tscn` comme **enfant direct du `Skeleton3D`**. Rien d'autre à brancher.
+2. Allumer une hitbox pendant la frappe : `volumes.arm(&"RightFist")`, puis `volumes.disarm(&"RightFist")` ou `volumes.disarm_all()`.
+3. Lire les zones adverses touchées : `volumes.contacts(&"RightFist")`. Chaque zone porte les métadonnées `zone` et `side`.
+4. Rendre une zone intouchable : `volumes.set_vulnerable(&"Head", false)`.
+
+Le script ne contient aucune règle de combat (ni dégâts, ni points de vie). Les couches physiques 10 (hurtbox) et 11 (hitbox) sont une **proposition**, à aligner sur celles du jeu.
+
+### Vérifications (mêmes résultats avec GodotPhysics3D et Jolt)
+
+| Contrôle | Résultat |
+|---|---|
+| Suivi des os, position vue par le moteur physique | écart max 0,003 mm |
+| Hitboxes activables une par une | 10/10 |
+| Hurtboxes touchables et désactivables une par une | 21/21 |
+| Contacts avec soi-même ignorés par `contacts()` | oui |
+| Peau couverte par les hurtboxes, à 10 mm près | 89,9 % à 94,9 % selon la pose |
+| Volume dans le vide (au-delà de la peau) | 8 à 10 mm en moyenne, 61 mm au pire |
+| Visage au-delà de la hurtbox | 14 mm au pire (menton) |
+| Délai de détection après `arm()` | 1 tick physique (17 ms à 60 Hz) |
+| Poing traversant la tête à 60 Hz | toujours détecté jusqu'à 20 m/s, 7 fois sur 8 à 25 m/s, 5 sur 8 à 30 m/s |
+
+### À savoir pour le système de combat
+- Une frappe touche souvent **plusieurs zones** à la fois (tête, cou et torse par exemple) : c'est au jeu de choisir laquelle compte.
+- Au-delà de 20 m/s, ou pour une détection sans délai, interroger directement la physique avec `intersect_shape` (testé, réponse immédiate).
+- Les tests ont été faits avec l'`AnimationPlayer` réglé sur le mode **Physics**. Ce réglage est recommandé, les autres modes n'ont pas été testés.
+- Doigts tendus non couverts : la main est ajustée au poing fermé.
+- Pas de hitbox de tête (coup de tête). Elle peut être ajoutée si le jeu en a besoin.
+
 ## Performances
 - **Mesurées sur Galaxy S24 : aucune.** À faire sur l'appareil, dans le jeu.
 - **Estimées** : 4 combattants ≈ 94 000 triangles, 8 matériaux et 228 os, a priori confortable pour un S24. Mémoire vidéo ≈ 21 Mo par combattant en ASTC 4×4, contre ≈ 84 Mo sans compression.
+- **Volumes, mesurés sur le serveur de build (pas sur S24)**, 4 combattants animés, par tick physique : environ 0,05 ms au repos, 0,3 à 0,45 ms avec une frappe active chacun.
 - **À régler à l'étape F** : dans le test, Godot a importé les textures **sans compression**.
 
 ## Limites connues
@@ -120,7 +180,8 @@ Chaque sommet déformé par Godot a été comparé à sa position dans Blender, 
 ## Fichiers
 - `source/fighter_001.blend` : source éditable.
 - `textures/` : 6 PNG.
-- `scripts/` : pipeline. `BLENDER=/chemin/blender ./build_all.sh <dossier_travail>` (environ 3 min, étapes B et C). Les positions d'os sont dans `f001_skeleton.py`, les poses de test dans `f001_poses.py`.
+- `fighter_001_volumes.tscn` et `.gd` : volumes prêts pour Godot. `fighter_001_volumes.json` : les mêmes données, brutes.
+- `scripts/` : pipeline. `BLENDER=/chemin/blender ./build_all.sh <dossier_travail>` (environ 3 min 30, étapes B, C et D). Les positions d'os sont dans `f001_skeleton.py`, les poses de test dans `f001_poses.py`.
 - `docs/` : images et contrôles.
 - Les dossiers `source/`, `scripts/` et `docs/` contiennent un `.gdignore` : Godot ne tentera pas de les importer.
 

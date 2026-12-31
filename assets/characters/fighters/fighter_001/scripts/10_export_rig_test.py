@@ -7,12 +7,14 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
+from mathutils import Vector
 from f001_common import argv, verts
 from f001_poses import POSES, Poser
 
 OUT = argv()[0]; O = bpy.data.objects; rig = O["Fighter001_Rig"]; P = Poser(rig); sc = bpy.context.scene; sc.render.fps = 30
 act = bpy.data.actions.new("TEST_poses"); rig.animation_data_create(); rig.animation_data.action = act
 exp = {}; HOLD = 30
+vp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fighter_001_volumes.json"); VOL = json.load(open(vp))["volumes"] if os.path.exists(vp) else []
 conv = lambda v: [v[0], v[2], -v[1]]                       # Blender (Z haut) -> glTF / Godot (Y haut)
 O["REF_BodyFull"].hide_viewport = True
 for i, n in enumerate(["repos"] + list(POSES)):
@@ -26,6 +28,8 @@ for i, n in enumerate(["repos"] + list(POSES)):
     for m in ("Body", "Shorts"):
         c = verts(bpy.data.meshes.new_from_object(O[m].evaluated_get(dg))); np.stack([c[:, 0], c[:, 2], -c[:, 1]], 1).astype("<f4").tofile(os.path.join(OUT, f"exp_{n}_{m}.bin"))
     exp[n] = dict(time=f / 30, bones={b.name: conv(b.head) for b in rig.pose.bones})
+    if VOL:                                               # centre et axe attendus de chaque capsule (étape D)
+        exp[n]["volumes"] = {v["name"]: [[conv(rig.pose.bones[v["bone"]].matrix @ Vector(q["center"])), conv(rig.pose.bones[v["bone"]].matrix.to_3x3() @ Vector(q["axis"]))] for q in v["shapes"]] for v in VOL}
 json.dump(exp, open(os.path.join(OUT, "expected.json"), "w"))
 sc.frame_start, sc.frame_end = 0, len(POSES) * HOLD
 for b in rig.pose.bones:

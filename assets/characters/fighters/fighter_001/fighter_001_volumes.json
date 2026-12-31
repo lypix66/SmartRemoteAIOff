@@ -1,0 +1,778 @@
+{
+ "unite": "m",
+ "repere": "local a l'os, Y le long de l'os",
+ "couche_hurt": 10,
+ "couche_hit": 11,
+ "marge_hit": 0.012,
+ "volumes": [
+  {
+   "kind": "Hurt",
+   "zone": "Head",
+   "side": "",
+   "name": "Hurt_Head",
+   "bone": "Head",
+   "shapes": [
+    {
+     "center": [
+      0.0,
+      0.11695,
+      0.02129
+     ],
+     "axis": [
+      0.0,
+      0.00551,
+      0.99998
+     ],
+     "half": 0.01507,
+     "radius": 0.09203
+    },
+    {
+     "center": [
+      0.0,
+      0.04203,
+      0.06447
+     ],
+     "axis": [
+      0.0,
+      0.97273,
+      0.23195
+     ],
+     "half": 0.0036,
+     "radius": 0.08717
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Neck",
+   "side": "",
+   "name": "Hurt_Neck",
+   "bone": "Neck",
+   "shapes": [
+    {
+     "center": [
+      0.0,
+      0.05461,
+      0.02237
+     ],
+     "axis": [
+      0.0,
+      0.94882,
+      0.31582
+     ],
+     "half": 0.01499,
+     "radius": 0.07679
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Torso",
+   "side": "",
+   "name": "Hurt_Torso",
+   "bone": "UpperChest",
+   "shapes": [
+    {
+     "center": [
+      0.0,
+      0.08506,
+      0.03187
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.05662,
+     "radius": 0.14009
+    },
+    {
+     "center": [
+      0.0,
+      -0.00103,
+      0.0448
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.06521,
+     "radius": 0.13953
+    },
+    {
+     "center": [
+      0.0,
+      0.16619,
+      0.01763
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.04105,
+     "radius": 0.09502
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Abdomen",
+   "side": "",
+   "name": "Hurt_Abdomen",
+   "bone": "Spine",
+   "shapes": [
+    {
+     "center": [
+      0.0,
+      0.04919,
+      0.04079
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.04534,
+     "radius": 0.12554
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Pelvis",
+   "side": "",
+   "name": "Hurt_Pelvis",
+   "bone": "Hips",
+   "shapes": [
+    {
+     "center": [
+      0.0,
+      0.00397,
+      0.01696
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.06558,
+     "radius": 0.11021
+    },
+    {
+     "center": [
+      0.0,
+      -0.02665,
+      0.01709
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "half": 0.09274,
+     "radius": 0.1021
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Shoulder",
+   "side": "Left",
+   "name": "Hurt_LeftShoulder",
+   "bone": "LeftShoulder",
+   "shapes": [
+    {
+     "center": [
+      0.00435,
+      0.1678,
+      -0.00783
+     ],
+     "axis": [
+      -0.17927,
+      0.9823,
+      -0.0543
+     ],
+     "half": 0.004,
+     "radius": 0.09373
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Shoulder",
+   "side": "Right",
+   "name": "Hurt_RightShoulder",
+   "bone": "RightShoulder",
+   "shapes": [
+    {
+     "center": [
+      -0.00435,
+      0.1678,
+      -0.00783
+     ],
+     "axis": [
+      0.17927,
+      0.9823,
+      -0.0543
+     ],
+     "half": 0.004,
+     "radius": 0.09373
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "UpperArm",
+   "side": "Left",
+   "name": "Hurt_LeftUpperArm",
+   "bone": "LeftUpperArm",
+   "shapes": [
+    {
+     "center": [
+      0.00043,
+      0.16724,
+      -0.00109
+     ],
+     "axis": [
+      -0.10296,
+      0.98745,
+      0.11977
+     ],
+     "half": 0.05084,
+     "radius": 0.06284
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "UpperArm",
+   "side": "Right",
+   "name": "Hurt_RightUpperArm",
+   "bone": "RightUpperArm",
+   "shapes": [
+    {
+     "center": [
+      -0.00043,
+      0.16724,
+      -0.00109
+     ],
+     "axis": [
+      0.10296,
+      0.98745,
+      0.11977
+     ],
+     "half": 0.05084,
+     "radius": 0.06284
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Forearm",
+   "side": "Left",
+   "name": "Hurt_LeftForearm",
+   "bone": "LeftLowerArm",
+   "shapes": [
+    {
+     "center": [
+      -0.00089,
+      0.11022,
+      -0.00366
+     ],
+     "axis": [
+      0.0047,
+      0.99942,
+      -0.03373
+     ],
+     "half": 0.07438,
+     "radius": 0.04922
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Forearm",
+   "side": "Right",
+   "name": "Hurt_RightForearm",
+   "bone": "RightLowerArm",
+   "shapes": [
+    {
+     "center": [
+      0.00089,
+      0.11022,
+      -0.00366
+     ],
+     "axis": [
+      -0.0047,
+      0.99942,
+      -0.03373
+     ],
+     "half": 0.07438,
+     "radius": 0.04922
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Hand",
+   "side": "Left",
+   "name": "Hurt_LeftHand",
+   "bone": "LeftHand",
+   "shapes": [
+    {
+     "center": [
+      0.00547,
+      0.06854,
+      0.01811
+     ],
+     "axis": [
+      -0.14787,
+      0.96229,
+      0.22833
+     ],
+     "half": 0.03991,
+     "radius": 0.03753
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Hand",
+   "side": "Right",
+   "name": "Hurt_RightHand",
+   "bone": "RightHand",
+   "shapes": [
+    {
+     "center": [
+      -0.00547,
+      0.06854,
+      0.01811
+     ],
+     "axis": [
+      0.14787,
+      0.96229,
+      0.22833
+     ],
+     "half": 0.03991,
+     "radius": 0.03753
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Knee",
+   "side": "Left",
+   "name": "Hurt_LeftKnee",
+   "bone": "LeftLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      -0.00016,
+      -0.00381,
+      -0.0016
+     ],
+     "axis": [
+      0.24956,
+      0.90403,
+      0.34706
+     ],
+     "half": 0.01198,
+     "radius": 0.06651
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Knee",
+   "side": "Right",
+   "name": "Hurt_RightKnee",
+   "bone": "RightLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      0.00016,
+      -0.00381,
+      -0.0016
+     ],
+     "axis": [
+      -0.24956,
+      0.90403,
+      0.34706
+     ],
+     "half": 0.01198,
+     "radius": 0.06651
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Thigh",
+   "side": "Left",
+   "name": "Hurt_LeftThigh",
+   "bone": "LeftUpperLeg",
+   "shapes": [
+    {
+     "center": [
+      -0.00705,
+      0.22702,
+      0.02145
+     ],
+     "axis": [
+      0.15247,
+      0.98424,
+      -0.08963
+     ],
+     "half": 0.07767,
+     "radius": 0.09747
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Thigh",
+   "side": "Right",
+   "name": "Hurt_RightThigh",
+   "bone": "RightUpperLeg",
+   "shapes": [
+    {
+     "center": [
+      0.00705,
+      0.22702,
+      0.02145
+     ],
+     "axis": [
+      -0.15247,
+      0.98424,
+      -0.08963
+     ],
+     "half": 0.07767,
+     "radius": 0.09747
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Shin",
+   "side": "Left",
+   "name": "Hurt_LeftShin",
+   "bone": "LeftLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      0.01056,
+      0.23911,
+      0.02438
+     ],
+     "axis": [
+      -0.05543,
+      0.99825,
+      0.0206
+     ],
+     "half": 0.14403,
+     "radius": 0.05967
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Shin",
+   "side": "Right",
+   "name": "Hurt_RightShin",
+   "bone": "RightLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      -0.01056,
+      0.23911,
+      0.02438
+     ],
+     "axis": [
+      0.05543,
+      0.99825,
+      0.0206
+     ],
+     "half": 0.14403,
+     "radius": 0.05967
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Foot",
+   "side": "Left",
+   "name": "Hurt_LeftFoot",
+   "bone": "LeftFoot",
+   "shapes": [
+    {
+     "center": [
+      -0.00296,
+      0.07817,
+      -0.01899
+     ],
+     "axis": [
+      0.04961,
+      0.9734,
+      0.22368
+     ],
+     "half": 0.08532,
+     "radius": 0.04221
+    }
+   ]
+  },
+  {
+   "kind": "Hurt",
+   "zone": "Foot",
+   "side": "Right",
+   "name": "Hurt_RightFoot",
+   "bone": "RightFoot",
+   "shapes": [
+    {
+     "center": [
+      0.00296,
+      0.07817,
+      -0.01899
+     ],
+     "axis": [
+      -0.04961,
+      0.9734,
+      0.22368
+     ],
+     "half": 0.08532,
+     "radius": 0.04221
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Fist",
+   "side": "Left",
+   "name": "Hit_LeftFist",
+   "bone": "LeftHand",
+   "shapes": [
+    {
+     "center": [
+      0.0062,
+      0.06621,
+      0.01934
+     ],
+     "axis": [
+      0.06407,
+      0.95556,
+      0.28774
+     ],
+     "half": 0.04156,
+     "radius": 0.04826
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Fist",
+   "side": "Right",
+   "name": "Hit_RightFist",
+   "bone": "RightHand",
+   "shapes": [
+    {
+     "center": [
+      -0.0062,
+      0.06621,
+      0.01934
+     ],
+     "axis": [
+      -0.06407,
+      0.95556,
+      0.28774
+     ],
+     "half": 0.04156,
+     "radius": 0.04826
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Elbow",
+   "side": "Left",
+   "name": "Hit_LeftElbow",
+   "bone": "LeftLowerArm",
+   "shapes": [
+    {
+     "center": [
+      -0.00116,
+      0.04075,
+      -0.00181
+     ],
+     "axis": [
+      -0.14013,
+      0.9736,
+      0.18021
+     ],
+     "half": 0.00853,
+     "radius": 0.06641
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Elbow",
+   "side": "Right",
+   "name": "Hit_RightElbow",
+   "bone": "RightLowerArm",
+   "shapes": [
+    {
+     "center": [
+      0.00116,
+      0.04075,
+      -0.00181
+     ],
+     "axis": [
+      0.14013,
+      0.9736,
+      0.18021
+     ],
+     "half": 0.00853,
+     "radius": 0.06641
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Knee",
+   "side": "Left",
+   "name": "Hit_LeftKnee",
+   "bone": "LeftLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      0.00117,
+      -0.00043,
+      0.00749
+     ],
+     "axis": [
+      0.32206,
+      0.81717,
+      0.47803
+     ],
+     "half": 0.00457,
+     "radius": 0.07909
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Knee",
+   "side": "Right",
+   "name": "Hit_RightKnee",
+   "bone": "RightLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      -0.00117,
+      -0.00043,
+      0.00749
+     ],
+     "axis": [
+      -0.32206,
+      0.81717,
+      0.47803
+     ],
+     "half": 0.00457,
+     "radius": 0.07909
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Shin",
+   "side": "Left",
+   "name": "Hit_LeftShin",
+   "bone": "LeftLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      0.01069,
+      0.23683,
+      0.02236
+     ],
+     "axis": [
+      -0.03062,
+      0.99942,
+      0.0151
+     ],
+     "half": 0.14269,
+     "radius": 0.07206
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Shin",
+   "side": "Right",
+   "name": "Hit_RightShin",
+   "bone": "RightLowerLeg",
+   "shapes": [
+    {
+     "center": [
+      -0.01069,
+      0.23683,
+      0.02236
+     ],
+     "axis": [
+      0.03062,
+      0.99942,
+      0.0151
+     ],
+     "half": 0.14269,
+     "radius": 0.07206
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Foot",
+   "side": "Left",
+   "name": "Hit_LeftFoot",
+   "bone": "LeftFoot",
+   "shapes": [
+    {
+     "center": [
+      -0.00317,
+      0.07739,
+      -0.01867
+     ],
+     "axis": [
+      0.08308,
+      0.96126,
+      0.26283
+     ],
+     "half": 0.08138,
+     "radius": 0.05496
+    }
+   ]
+  },
+  {
+   "kind": "Hit",
+   "zone": "Foot",
+   "side": "Right",
+   "name": "Hit_RightFoot",
+   "bone": "RightFoot",
+   "shapes": [
+    {
+     "center": [
+      0.00317,
+      0.07739,
+      -0.01867
+     ],
+     "axis": [
+      -0.08308,
+      0.96126,
+      0.26283
+     ],
+     "half": 0.08138,
+     "radius": 0.05496
+    }
+   ]
+  }
+ ]
+}

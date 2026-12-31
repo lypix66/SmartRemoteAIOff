@@ -1,0 +1,79 @@
+{
+ "repos": {
+  "peau_couverte_pct": 90.2,
+  "peau_hors_volume_max_mm": 37.5,
+  "debordement_moyen_mm": 7.8,
+  "debordement_p95_mm": 26.0,
+  "debordement_max_mm": 47.4
+ },
+ "garde": {
+  "peau_couverte_pct": 92.8,
+  "peau_hors_volume_max_mm": 34.7,
+  "debordement_moyen_mm": 7.9,
+  "debordement_p95_mm": 24.0,
+  "debordement_max_mm": 38.3
+ },
+ "direct": {
+  "peau_couverte_pct": 93.0,
+  "peau_hors_volume_max_mm": 36.1,
+  "debordement_moyen_mm": 8.3,
+  "debordement_p95_mm": 25.2,
+  "debordement_max_mm": 46.0
+ },
+ "crochet": {
+  "peau_couverte_pct": 92.0,
+  "peau_hors_volume_max_mm": 54.5,
+  "debordement_moyen_mm": 8.1,
+  "debordement_p95_mm": 24.6,
+  "debordement_max_mm": 38.3
+ },
+ "high_kick": {
+  "peau_couverte_pct": 91.1,
+  "peau_hors_volume_max_mm": 39.5,
+  "debordement_moyen_mm": 7.8,
+  "debordement_p95_mm": 23.5,
+  "debordement_max_mm": 40.1
+ },
+ "genou": {
+  "peau_couverte_pct": 92.6,
+  "peau_hors_volume_max_mm": 39.1,
+  "debordement_moyen_mm": 9.4,
+  "debordement_p95_mm": 32.3,
+  "debordement_max_mm": 60.5
+ },
+ "accroupi": {
+  "peau_couverte_pct": 94.9,
+  "peau_hors_volume_max_mm": 33.3,
+  "debordement_moyen_mm": 10.3,
+  "debordement_p95_mm": 33.1,
+  "debordement_max_mm": 57.7
+ },
+ "bras_leves": {
+  "peau_couverte_pct": 90.5,
+  "peau_hors_volume_max_mm": 37.5,
+  "debordement_moyen_mm": 7.9,
+  "debordement_p95_mm": 24.3,
+  "debordement_max_mm": 38.5
+ },
+ "corps_plie": {
+  "peau_couverte_pct": 93.3,
+  "peau_hors_volume_max_mm": 35.5,
+  "debordement_moyen_mm": 8.8,
+  "debordement_p95_mm": 27.8,
+  "debordement_max_mm": 45.0
+ },
+ "torsion": {
+  "peau_couverte_pct": 89.9,
+  "peau_hors_volume_max_mm": 42.6,
+  "debordement_moyen_mm": 8.1,
+  "debordement_p95_mm": 26.3,
+  "debordement_max_mm": 47.4
+ },
+ "tete_percutee": {
+  "peau_couverte_pct": 91.0,
+  "peau_hors_volume_max_mm": 37.5,
+  "debordement_moyen_mm": 7.7,
+  "debordement_p95_mm": 24.7,
+  "debordement_max_mm": 47.2
+ }
+}
