@@ -1,0 +1,29 @@
+FIGHTER_001 : combattant 3D pour Ring 4 Fighters (Godot 4.8)
+
+INSTALLER
+1. Décompresse ce ZIP à la racine de ton projet Godot (là où se trouve project.godot).
+   Tu dois obtenir : assets/characters/fighters/fighter_001/
+   Ne change pas ce chemin : les scènes en dépendent.
+2. Ouvre le projet dans Godot et attends la fin de l'importation (jusqu'à une minute).
+3. Pose la scène fighter_001.tscn dans ton niveau. C'est elle qu'il faut utiliser, pas le .glb seul.
+Pour l'export Android : Projet > Paramètres du projet > Rendu > Textures > Compression VRAM,
+active « Import ETC2 ASTC ».
+
+CE QUE CONTIENT LA SCÈNE (sous Fighter001_Rig/Skeleton3D)
+- Reaction    : creux à l'impact, recul de la tête et du buste, muscles
+- TwistDriver : os de torsion des bras (rien à régler)
+- Volumes     : 21 hurtboxes et 10 hitboxes
+
+EXEMPLE (dans ton propre script de combat)
+  var sk = combattant.get_node("Fighter001_Rig/Skeleton3D")
+  sk.get_node("Volumes").arm(&"RightFist")                       # début de la frappe
+  var touches = sk.get_node("Volumes").contacts(&"RightFist")    # zones adverses touchées
+  adversaire.get_node("Fighter001_Rig/Skeleton3D/Reaction").impact(touches[0], point, direction, 1.0)
+  sk.get_node("Volumes").disarm(&"RightFist")                    # fin de la frappe
+
+À SAVOIR
+- Aucune animation n'est incluse.
+- Aucune règle de combat : pas de dégâts, pas de points de vie.
+- Couches physiques utilisées : 10 (hurtboxes) et 11 (hitboxes). À accorder avec ton projet.
+- Règle tes AnimationPlayer sur le mode Physics.
+- Base anatomique : Blender Studio Human Base Meshes, licence CC0 (usage commercial libre).

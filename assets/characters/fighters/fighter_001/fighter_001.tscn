@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/fighters/fighter_001/fighter_001.glb" id="1"]
+[ext_resource type="Script" path="res://assets/characters/fighters/fighter_001/fighter_001_reaction.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/fighters/fighter_001/fighter_001_volumes.tscn" id="3"]
+
+[node name="Fighter001" instance=ExtResource("1")]
+
+[node name="Skeleton3D" parent="Fighter001_Rig" index="0"]
+modifier_callback_mode_process = 0
+
+[node name="Reaction" type="SkeletonModifier3D" parent="Fighter001_Rig/Skeleton3D" index="2"]
+script = ExtResource("2")
+
+[node name="TwistDriver" type="CopyTransformModifier3D" parent="Fighter001_Rig/Skeleton3D" index="3"]
+setting_count = 4
+settings/0/amount = 0.65
+settings/0/apply_bone_name = "LeftUpperArmTwist"
+settings/0/reference_bone_name = "LeftUpperArm"
+settings/0/copy = 2
+settings/0/axes = 2
+settings/0/invert = 2
+settings/0/relative = true
+settings/0/additive = false
+settings/1/amount = 0.5
+settings/1/apply_bone_name = "LeftLowerArmTwist"
+settings/1/reference_bone_name = "LeftHand"
+settings/1/copy = 2
+settings/1/axes = 2
+settings/1/invert = 0
+settings/1/relative = true
+settings/1/additive = false
+settings/2/amount = 0.65
+settings/2/apply_bone_name = "RightUpperArmTwist"
+settings/2/reference_bone_name = "RightUpperArm"
+settings/2/copy = 2
+settings/2/axes = 2
+settings/2/invert = 2
+settings/2/relative = true
+settings/2/additive = false
+settings/3/amount = 0.5
+settings/3/apply_bone_name = "RightLowerArmTwist"
+settings/3/reference_bone_name = "RightHand"
+settings/3/copy = 2
+settings/3/axes = 2
+settings/3/invert = 0
+settings/3/relative = true
+settings/3/additive = false
+
+[node name="Volumes" parent="Fighter001_Rig/Skeleton3D" index="4" instance=ExtResource("3")]

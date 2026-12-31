@@ -1,6 +1,6 @@
 # PHASE CHARACTER 3D V1 : fighter_001
 
-Rapport **intermédiaire**. Rien n'est noté « fait » sans avoir été vérifié.
+Rien n'est noté « fait » sans avoir été vérifié.
 
 | Étape | État |
 |---|---|
@@ -9,7 +9,7 @@ Rapport **intermédiaire**. Rien n'est noté « fait » sans avoir été vérifi
 | C. Squelette et skin weights | ✅ vérifiée sur 10 poses et validée |
 | D. Hitboxes / hurtboxes | ✅ vérifiée sur les deux moteurs physiques et validée |
 | E. Déformations | ✅ vérifiée, **en attente de validation visuelle** |
-| F. Export GLB final | ⛔ pas commencée (seul un GLB statique de test a été contrôlé) |
+| F. Export GLB et scène Godot | ⚠️ fait et vérifié **dans un projet vide**. Intégration au jeu : pas faite, projet non accessible |
 
 Images : `docs/etape_b_corps.jpg`, `docs/etape_b_visage.jpg` (rendus Blender), `docs/etape_b_godot_4_8.jpg` et `docs/etape_c_poses_godot_4_8.jpg` (Godot 4.8, renderer Mobile), `docs/etape_c_squelette.jpg`, `docs/etape_c_details.jpg`, `docs/etape_d_volumes_godot_4_8.jpg`, `docs/etape_e_reactions.jpg`, `docs/etape_e_muscles.jpg`, `docs/etape_e_tissus.jpg`. Vidéo : `docs/etape_e_attaques.mp4`.
 
@@ -220,13 +220,33 @@ Aucune règle de combat dedans : ni dégâts, ni KO.
 - Plusieurs zones se touchent en quelques millisecondes : attendre 2 ticks puis choisir la plus importante évite de compter un torse au lieu d'une tête.
 - Un coup à la jambe creuse la cuisse mais ne fait pas fléchir le genou ni trébucher : c'est le rôle d'une animation.
 
+## Étape F : export et livraison
+
+- `fighter_001.glb` (13 Mo) : corps, short, squelette, poids, matériaux et textures. Lisible dans Blender, Godot et les visionneuses 3D. Un GLB ne peut pas contenir les hitboxes ni les réactions.
+- `fighter_001.tscn` : **la scène à utiliser dans le jeu**. Elle réunit le GLB, les réactions, les os de torsion et les volumes.
+- `scripts/24_make_zip.sh` : fabrique un ZIP à décompresser à la racine d'un projet Godot, avec les textures déjà réglées pour Android. Mode d'emploi : `LISEZMOI.txt`.
+
+Vérifié en décompressant ce ZIP dans un projet Godot 4.8 vide (`scripts/23_godot_check_final.gd`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Import | sans erreur |
+| Hiérarchie, 57 os, skinning, 23 514 triangles | corrects |
+| Matériaux | 2, avec couleur, normales, rugosité et occlusion |
+| Échelle | 1,808 m avec les cheveux, pieds au sol |
+| Volumes | 21 hurtboxes, 10 hitboxes |
+| Os de torsion, réactions, indépendance de deux combattants | corrects |
+| Textures Android | ASTC et ETC2 générées |
+
+**Pas vérifié** : intégration dans Ring 4 Fighters (combat, IA, contrôles, couches physiques), export APK, exécution et FPS sur Galaxy S24.
+
 ## Performances
 - **Mesurées sur Galaxy S24 : aucune.** À faire sur l'appareil, dans le jeu.
-- **Estimées** : 4 combattants ≈ 94 000 triangles, 8 matériaux et 228 os, a priori confortable pour un S24. Mémoire vidéo ≈ 21 Mo par combattant en ASTC 4×4, contre ≈ 84 Mo sans compression.
+- **Estimées** : 4 combattants ≈ 94 000 triangles, 8 matériaux et 228 os, a priori confortable pour un S24. Les combattants issus du même modèle partagent leurs textures.
 - **Volumes, mesurés sur le serveur de build (pas sur S24)**, 4 combattants animés, par tick physique : environ 0,05 ms au repos, 0,3 à 0,45 ms avec une frappe active chacun.
 - **Réactions, mesurées sur le serveur de build** : 20 à 35 microsecondes de script par combattant et par image. Sans mouvement, aucune donnée n'est envoyée à la carte graphique.
 - **Coût du shader sur la puce du S24 : non mesuré.** En rendu logiciel, l'écart avec le matériau standard reste dans le bruit de mesure (5,4 à 6,5 ms contre 6,0 ms), ce qui ne prouve rien pour un téléphone.
-- **À régler à l'étape F** : dans le test, Godot a importé les textures **sans compression**.
+- Textures compressées pour Android dans le ZIP : **20 Mo mesurés** par modèle, contre 45 Mo sans compression.
 
 ## Limites connues
 - Cheveux peints et sculptés dans la surface : très bien à distance de combat, l'effet « casque » se devine en très gros plan.
@@ -245,10 +265,11 @@ Aucune règle de combat dedans : ni dégâts, ni KO.
 ## Fichiers
 - `source/fighter_001.blend` : source éditable.
 - `textures/` : 6 PNG.
+- `fighter_001.glb`, `fighter_001.tscn`, `LISEZMOI.txt` : livrables.
 - `fighter_001_volumes.tscn` et `.gd` : volumes prêts pour Godot. `fighter_001_volumes.json` : les mêmes données, brutes.
 - `fighter_001_reaction.gd` : réactions. `fighter_001_skin.gdshader`, `_shorts.gdshader`, `_deform.gdshaderinc` : matériaux déformables. `fighter_001_tissue.gd` : données générées.
 - `scripts/` : pipeline. `BLENDER=/chemin/blender ./build_all.sh <dossier_travail>` (environ 3 min 30, étapes B à E). Les positions d'os sont dans `f001_skeleton.py`, les poses de test dans `f001_poses.py`, la carte des tissus dans `f001_tissue.py`.
 - `docs/` : images et contrôles.
-- Les dossiers `source/`, `scripts/` et `docs/` contiennent un `.gdignore` : Godot ne tentera pas de les importer.
+- Les dossiers `source/`, `scripts/`, `textures/` et `docs/` contiennent un `.gdignore` : Godot ne tentera pas de les importer.
 
 Aucun fichier existant du dépôt n'a été modifié.
