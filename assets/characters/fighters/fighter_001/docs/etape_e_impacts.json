@@ -1,0 +1,212 @@
+{
+ "repos/ventre": {
+  "creux_mm": 52.0,
+  "bourrelet_mm": 8.8,
+  "etendue_cm": 28.9,
+  "volume_cm3": -439.3,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/foie": {
+  "creux_mm": 44.2,
+  "bourrelet_mm": 10.4,
+  "etendue_cm": 28.8,
+  "volume_cm3": -364.8,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/pectoral": {
+  "creux_mm": 25.2,
+  "bourrelet_mm": 5.0,
+  "etendue_cm": 19.4,
+  "volume_cm3": -136.6,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/cotes": {
+  "creux_mm": 14.7,
+  "bourrelet_mm": 7.1,
+  "etendue_cm": 19.9,
+  "volume_cm3": -22.4,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/joue": {
+  "creux_mm": 15.4,
+  "bourrelet_mm": 2.8,
+  "etendue_cm": 8.3,
+  "volume_cm3": -16.7,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/menton": {
+  "creux_mm": 6.3,
+  "bourrelet_mm": 3.0,
+  "etendue_cm": 5.9,
+  "volume_cm3": 5.9,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/nez": {
+  "creux_mm": 9.9,
+  "bourrelet_mm": 3.1,
+  "etendue_cm": 6.1,
+  "volume_cm3": -1.6,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/low_kick": {
+  "creux_mm": 28.6,
+  "bourrelet_mm": 6.5,
+  "etendue_cm": 18.4,
+  "volume_cm3": -159.7,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/hanche": {
+  "creux_mm": 21.2,
+  "bourrelet_mm": 4.4,
+  "etendue_cm": 6.3,
+  "volume_cm3": -115.0,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/dos": {
+  "creux_mm": 14.7,
+  "bourrelet_mm": 2.9,
+  "etendue_cm": 15.3,
+  "volume_cm3": -77.8,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/bras": {
+  "creux_mm": 12.9,
+  "bourrelet_mm": 2.6,
+  "etendue_cm": 7.7,
+  "volume_cm3": -22.6,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/tibia": {
+  "creux_mm": 1.8,
+  "bourrelet_mm": 0.4,
+  "etendue_cm": 0.0,
+  "volume_cm3": -2.6,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/ventre": {
+  "creux_mm": 52.0,
+  "bourrelet_mm": 8.8,
+  "etendue_cm": 28.9,
+  "volume_cm3": -437.1,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/foie": {
+  "creux_mm": 44.2,
+  "bourrelet_mm": 10.4,
+  "etendue_cm": 28.5,
+  "volume_cm3": -390.7,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/pectoral": {
+  "creux_mm": 25.2,
+  "bourrelet_mm": 5.6,
+  "etendue_cm": 20.2,
+  "volume_cm3": -126.1,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/cotes": {
+  "creux_mm": 14.7,
+  "bourrelet_mm": 7.1,
+  "etendue_cm": 20.7,
+  "volume_cm3": -20.2,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/joue": {
+  "creux_mm": 15.4,
+  "bourrelet_mm": 2.8,
+  "etendue_cm": 8.3,
+  "volume_cm3": -17.4,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/menton": {
+  "creux_mm": 6.7,
+  "bourrelet_mm": 3.0,
+  "etendue_cm": 5.9,
+  "volume_cm3": 7.3,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/nez": {
+  "creux_mm": 9.9,
+  "bourrelet_mm": 3.1,
+  "etendue_cm": 6.1,
+  "volume_cm3": -3.0,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/low_kick": {
+  "creux_mm": 28.6,
+  "bourrelet_mm": 6.5,
+  "etendue_cm": 18.4,
+  "volume_cm3": -162.4,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/hanche": {
+  "creux_mm": 20.9,
+  "bourrelet_mm": 4.6,
+  "etendue_cm": 6.3,
+  "volume_cm3": -110.2,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/dos": {
+  "creux_mm": 14.7,
+  "bourrelet_mm": 2.9,
+  "etendue_cm": 15.6,
+  "volume_cm3": -87.7,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/bras": {
+  "creux_mm": 12.9,
+  "bourrelet_mm": 2.9,
+  "etendue_cm": 8.2,
+  "volume_cm3": -24.9,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "garde/tibia": {
+  "creux_mm": 1.8,
+  "bourrelet_mm": 0.5,
+  "etendue_cm": 0.0,
+  "volume_cm3": -2.3,
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0
+ },
+ "repos/muscles": {
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0,
+  "volume_pct": 100.0,
+  "volume_contracte_pct": 102.8
+ },
+ "garde/muscles": {
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0,
+  "volume_pct": 96.8,
+  "volume_contracte_pct": 99.6
+ },
+ "accroupi/muscles": {
+  "triangles_retournes": 0,
+  "peau_hors_short_en_plus": 0,
+  "volume_pct": 92.7,
+  "volume_contracte_pct": 94.3
+ }
+}

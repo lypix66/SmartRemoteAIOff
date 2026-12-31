@@ -7,11 +7,11 @@ Rapport **intermédiaire**. Rien n'est noté « fait » sans avoir été vérifi
 | A. Environnement | ✅ vérifiée |
 | B. Géométrie, matériaux, textures | ✅ vérifiée et validée |
 | C. Squelette et skin weights | ✅ vérifiée sur 10 poses et validée |
-| D. Hitboxes / hurtboxes | ✅ vérifiée sur les deux moteurs physiques, **en attente de validation** |
-| E. Déformations | ⛔ pas commencée (la densité du torse est prévue pour) |
+| D. Hitboxes / hurtboxes | ✅ vérifiée sur les deux moteurs physiques et validée |
+| E. Déformations | ✅ vérifiée, **en attente de validation visuelle** |
 | F. Export GLB final | ⛔ pas commencée (seul un GLB statique de test a été contrôlé) |
 
-Images : `docs/etape_b_corps.jpg`, `docs/etape_b_visage.jpg` (rendus Blender), `docs/etape_b_godot_4_8.jpg` et `docs/etape_c_poses_godot_4_8.jpg` (Godot 4.8, renderer Mobile), `docs/etape_c_squelette.jpg`, `docs/etape_c_details.jpg`, `docs/etape_d_volumes_godot_4_8.jpg`.
+Images : `docs/etape_b_corps.jpg`, `docs/etape_b_visage.jpg` (rendus Blender), `docs/etape_b_godot_4_8.jpg` et `docs/etape_c_poses_godot_4_8.jpg` (Godot 4.8, renderer Mobile), `docs/etape_c_squelette.jpg`, `docs/etape_c_details.jpg`, `docs/etape_d_volumes_godot_4_8.jpg`, `docs/etape_e_reactions.jpg`, `docs/etape_e_muscles.jpg`, `docs/etape_e_tissus.jpg`. Vidéo : `docs/etape_e_attaques.mp4`.
 
 ## Étape A : capacités vérifiées
 
@@ -160,20 +160,85 @@ Le script ne contient aucune règle de combat (ni dégâts, ni points de vie). L
 - Doigts tendus non couverts : la main est ajustée au poing fermé.
 - Pas de hitbox de tête (coup de tête). Elle peut être ajoutée si le jeu en a besoin.
 
+## Étape E : déformations physiques
+
+Les tissus se déforment réellement, sommet par sommet : ce n'est pas un simple déplacement du squelette.
+
+| Demande | Solution |
+|---|---|
+| Compression locale à l'impact | Creux au **point de contact réel**, dans la direction du coup, avec bourrelet et onde autour. 4 impacts simultanés maximum |
+| Déformation musculaire contrôlée | 15 groupes musculaires, contraction automatique selon la pose ou commandée par `flex()` et `brace()` |
+| Mouvement secondaire des muscles | Un ressort par groupe : inertie bornée à 7,5 mm sur un direct |
+| Ventre et torse | Creux + buste qui se plie (ventre) ou recule (torse) |
+| Tête et cou | Ressorts ajoutés à l'animation, avec butées. La hurtbox suit la tête |
+
+Chaque sommet porte une **souplesse** (ventre 1,0 ; cuisse 0,75 ; pectoral 0,6 ; tibia 0,05) : le même coup creuse le ventre et presque pas le tibia. Voir `docs/etape_e_tissus.jpg`.
+
+Méthode choisie : déformation dans le shader. Les blend shapes ont été écartés, car ils imposent de prévoir chaque impact à l'avance et pèsent en mémoire.
+
+### Utilisation dans Godot
+1. Placer un nœud `SkeletonModifier3D` avec le script `fighter_001_reaction.gd` comme **enfant direct du `Skeleton3D`**, avant le modificateur des os de torsion. Le matériau est remplacé tout seul par sa version déformable.
+2. Quand le jeu décide qu'un coup porte : `reaction.impact(hurtbox, point, direction, force)`, force de 0 à 1.
+3. `reaction.contact_point(hitbox, hurtbox)` estime le point de contact.
+4. `reaction.brace(1.0)` gaine le corps (creux et recul réduits), `reaction.flex(&"LeftBiceps", 1.0)` contracte un muscle, `reaction.reset()` remet tout à zéro.
+5. Réglages dans l'inspecteur : `dent_scale`, `jiggle_scale`, `recoil_scale`, `auto_flex`.
+
+Aucune règle de combat dedans : ni dégâts, ni KO.
+
+### Mesures à pleine force, en garde (`docs/etape_e_impacts.json`)
+
+| Zone | Creux | Bourrelet |
+|---|---|---|
+| Ventre | 52,0 mm | 8,8 mm |
+| Foie (flanc) | 44,2 mm | 10,4 mm |
+| Pectoral | 25,2 mm | 5,6 mm |
+| Côtes | 14,7 mm | 7,1 mm |
+| Dos | 14,7 mm | 2,9 mm |
+| Cuisse (low kick) | 28,6 mm | 6,5 mm |
+| Hanche, à travers le short | 20,9 mm | 4,6 mm |
+| Joue | 15,4 mm | 2,8 mm |
+| Nez | 9,9 mm | 3,1 mm |
+| Menton | 6,7 mm | 3,0 mm |
+| Bras | 12,9 mm | 2,9 mm |
+| Tibia | 1,8 mm | 0,5 mm |
+
+| Contrôle | Résultat |
+|---|---|
+| Plis inversés, peau traversant le short | 0 sur les 24 impacts testés, 0 avec tous les muscles contractés |
+| Shader comparé au modèle de calcul, pixel par pixel | écart moyen 0,013 mm |
+| Image au repos, ancien et nouveau matériau | identiques (1 niveau sur 255 au pire) |
+| Coup à la tête | 36° en 83 ms, calme après 0,7 s, retour exact |
+| Coup au ventre | buste plié de 24°, calme après 0,6 s |
+| Même recul à 30, 60 et 120 images par seconde | 28,7° / 28,9° / 29,0° |
+| 60 coups en 1 seconde | stable, puis retour au calme |
+| Volume rendu par la contraction | garde 96,8 → 99,6 %, accroupi 92,7 → 94,3 % |
+| Renderers | Mobile (Vulkan) et Compatibility (OpenGL) : même résultat |
+| Chaîne complète volumes + réactions | direct, crochet, genou et high kick détectés, l'adversaire réagit, pas l'attaquant |
+
+### À savoir pour le système de combat
+- **Direction du coup** : la relever pendant le mouvement (position actuelle moins précédente). Une fois le membre arrêté elle vaut zéro, et l'impact est ignoré.
+- Plusieurs zones se touchent en quelques millisecondes : attendre 2 ticks puis choisir la plus importante évite de compter un torse au lieu d'une tête.
+- Un coup à la jambe creuse la cuisse mais ne fait pas fléchir le genou ni trébucher : c'est le rôle d'une animation.
+
 ## Performances
 - **Mesurées sur Galaxy S24 : aucune.** À faire sur l'appareil, dans le jeu.
 - **Estimées** : 4 combattants ≈ 94 000 triangles, 8 matériaux et 228 os, a priori confortable pour un S24. Mémoire vidéo ≈ 21 Mo par combattant en ASTC 4×4, contre ≈ 84 Mo sans compression.
 - **Volumes, mesurés sur le serveur de build (pas sur S24)**, 4 combattants animés, par tick physique : environ 0,05 ms au repos, 0,3 à 0,45 ms avec une frappe active chacun.
+- **Réactions, mesurées sur le serveur de build** : 20 à 35 microsecondes de script par combattant et par image. Sans mouvement, aucune donnée n'est envoyée à la carte graphique.
+- **Coût du shader sur la puce du S24 : non mesuré.** En rendu logiciel, l'écart avec le matériau standard reste dans le bruit de mesure (5,4 à 6,5 ms contre 6,0 ms), ce qui ne prouve rien pour un téléphone.
 - **À régler à l'étape F** : dans le test, Godot a importé les textures **sans compression**.
 
 ## Limites connues
 - Cheveux peints et sculptés dans la surface : très bien à distance de combat, l'effet « casque » se devine en très gros plan.
 - Lèvres légèrement entrouvertes. Une lumière sans ombres peut faire scintiller la commissure.
 - Pas de cils en géométrie, pas de transluminescence de la peau.
-- Dix poses fixes ont été testées, **pas des animations** : le mouvement continu reste à juger.
+- Aucune vraie animation n'a été testée : la vidéo mélange deux poses fixes. Le mouvement continu reste à juger.
+- La contraction musculaire est volontairement discrète (12,5 mm au plus sur le biceps).
+- Le visage n'a pas d'expression : la joue s'écrase, mais il n'y a ni grimace ni ouverture de la bouche.
+- Les corps se traversent encore : le membre qui frappe n'est pas arrêté par l'adversaire. C'est au jeu de le gérer.
 - Le reciblage d'une animation externe (Mixamo, mocap) n'a pas été testé, seule la conformité des noms l'est.
 - Au pli du coude, du genou et de l'aine, la peau et le tissu s'interpénètrent en flexion forte (contact interne, peu visible).
-- Accroupi à fond ou genou haut, le volume baisse de 6 à 7 % : l'étape E pourra le compenser.
+- Accroupi à fond, il manque encore environ 6 % de volume malgré la contraction des muscles.
 - Le tissu du short suit les os, il ne flotte pas.
 - La simulation de tissu a été essayée puis abandonnée (elle traversait le corps) : les plis sont sculptés.
 
@@ -181,7 +246,8 @@ Le script ne contient aucune règle de combat (ni dégâts, ni points de vie). L
 - `source/fighter_001.blend` : source éditable.
 - `textures/` : 6 PNG.
 - `fighter_001_volumes.tscn` et `.gd` : volumes prêts pour Godot. `fighter_001_volumes.json` : les mêmes données, brutes.
-- `scripts/` : pipeline. `BLENDER=/chemin/blender ./build_all.sh <dossier_travail>` (environ 3 min 30, étapes B, C et D). Les positions d'os sont dans `f001_skeleton.py`, les poses de test dans `f001_poses.py`.
+- `fighter_001_reaction.gd` : réactions. `fighter_001_skin.gdshader`, `_shorts.gdshader`, `_deform.gdshaderinc` : matériaux déformables. `fighter_001_tissue.gd` : données générées.
+- `scripts/` : pipeline. `BLENDER=/chemin/blender ./build_all.sh <dossier_travail>` (environ 3 min 30, étapes B à E). Les positions d'os sont dans `f001_skeleton.py`, les poses de test dans `f001_poses.py`, la carte des tissus dans `f001_tissue.py`.
 - `docs/` : images et contrôles.
 - Les dossiers `source/`, `scripts/` et `docs/` contiennent un `.gdignore` : Godot ne tentera pas de les importer.
 
